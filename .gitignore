@@ -1,0 +1,13 @@
+outputs/
+logs/
+analyse/
+paper/
+.claude/
+.trae/
+__pycache__/
+*.ipynb
+data/*.h5
+data/*.pkl
+data/*.png
+data/*.jpg
+*.pth
