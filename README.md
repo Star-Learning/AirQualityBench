@@ -46,9 +46,9 @@ The spatial adjacency matrix `adj_mx_10.pkl` is constructed via KNN (k=10) with 
 
 ### Download
 
-> Dataset download link (Baidu Netdisk): *to be added*
+**Baidu Netdisk**: [aq_data.zip](https://pan.baidu.com/s/1EXLj3Mwe_kPdYzGN7M1z3Q?pwd=m457) (extraction code: `m457`)
 
-After downloading, place the files under `./data/`:
+After downloading and extracting, place the files under `./data/`:
 ```
 data/
 ├── aq_compact_2021.h5
