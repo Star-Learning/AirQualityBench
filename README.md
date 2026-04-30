@@ -16,7 +16,7 @@ AirQualityBench provides a realistic testbed for air quality prediction by prese
 
 ## Dataset
 
-The dataset is derived from the [OpenAQ](https://openaq.org/) platform. After station filtering (coverage ≥ 30%, PM2.5 & PM10 both present, at least one gaseous pollutant), 3,720 stations were retained. Raw hourly values are stored in yearly HDF5 files with associated boolean masks encoding valid observations.
+The dataset is derived from the [OpenAQ](https://openaq.org/) platform. After station filtering, 3,720 stations were retained. Raw hourly values are stored in yearly HDF5 files with associated boolean masks encoding valid observations.
 
 | Pollutant | Mean | Std |
 |-----------|------|-----|
