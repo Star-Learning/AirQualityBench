@@ -18,14 +18,14 @@ AirQualityBench provides a realistic testbed for air quality prediction by prese
 
 The dataset is derived from the [OpenAQ](https://openaq.org/) platform. After station filtering (coverage ≥ 30%, PM2.5 & PM10 both present, at least one gaseous pollutant), 3,720 stations were retained. Raw hourly values are stored in yearly HDF5 files with associated boolean masks encoding valid observations.
 
-| Pollutant | Mean | Std | Unit |
-|-----------|------|-----|------|
-| PM2.5 | 11.66 | 20.87 | µg/m³ |
-| PM10 | 22.08 | 26.47 | µg/m³ |
-| NO2 | 13.26 | 16.06 | µg/m³ |
-| O3 | 22.48 | 31.81 | µg/m³ |
-| SO2 | 4.08 | 8.72 | µg/m³ |
-| CO | 228.46 | 416.08 | µg/m³ |
+| Pollutant | Mean | Std |
+|-----------|------|-----|
+| PM2.5 | 11.66 | 20.87 |
+| PM10 | 22.08 | 26.47 |
+| NO2 | 13.26 | 16.06 |
+| O3 | 22.48 | 31.81 |
+| SO2 | 4.08 | 8.72 |
+| CO | 228.46 | 416.08 |
 
 ### Data Split
 
