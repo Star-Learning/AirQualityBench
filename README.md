@@ -16,7 +16,26 @@ AirQualityBench provides a realistic testbed for air quality prediction by prese
 
 ## Dataset
 
-The dataset is derived from the [OpenAQ](https://openaq.org/) platform. After station filtering, 3,720 stations were retained. Raw hourly values are stored in yearly HDF5 files with associated boolean masks encoding valid observations.
+### Download
+
+**Raw hourly data** (2017–2025, .csv): Daily tar.gz archives containing hourly CSV readings per station from OpenAQ. Download: [openaq_tar_gz](https://pan.baidu.com/s/1gK7K4KbXzwW2EuaHAD1Q8w?pwd=yqda) (extraction code: `yqda`)
+
+**Processed dataset** (2021–2025, .h5): [aq_data.zip](https://pan.baidu.com/s/1EXLj3Mwe_kPdYzGN7M1z3Q?pwd=m457) (extraction code: `m457`)
+
+The dataset is derived from the [OpenAQ](https://openaq.org/) platform. 
+
+After downloading and extracting, place the files under `./data/`:
+```
+data/
+├── aq_compact_2021.h5
+├── aq_compact_2022.h5
+├── aq_compact_2023.h5
+├── aq_compact_2024.h5
+├── aq_compact_2025.h5
+├── adj_mx_10.pkl
+```
+
+After station filtering, 3,720 stations were retained. Raw hourly values are stored in yearly HDF5 files with associated boolean masks encoding valid observations.
 
 | Pollutant | Mean | Std |
 |-----------|------|-----|
@@ -44,39 +63,11 @@ Each yearly HDF5 file (`aq_compact_{year}.h5`) contains:
 
 The spatial adjacency matrix `adj_mx_10.pkl` is constructed via KNN (k=10) with Haversine distance and Gaussian kernel weighting.
 
-### Download
 
-**Baidu Netdisk**: [aq_data.zip](https://pan.baidu.com/s/1EXLj3Mwe_kPdYzGN7M1z3Q?pwd=m457) (extraction code: `m457`)
-
-After downloading and extracting, place the files under `./data/`:
-```
-data/
-├── aq_compact_2021.h5
-├── aq_compact_2022.h5
-├── aq_compact_2023.h5
-├── aq_compact_2024.h5
-├── aq_compact_2025.h5
-├── adj_mx_10.pkl
-```
 
 ## Models
 
-All models follow a unified interface: input `(B, T_in, N, C)` → output `(B, T_out, N, C)` where N = 3,720 nodes, C = 6 pollutants.
-
-| Model |
-|-------|
-| **STGCN** |
-| **DCRNN** |
-| **Graph WaveNet** |
-| **AGCRN** |
-| **ASTGCN** |
-| **STTN** |
-| **PDFormer** |
-| **DSTAGNN** |
-| **D2STGNN** |
-| **MAGE** |
-| **BiST** |
-| **IGSTGNN** |
+All models follow a unified interface: input `(B, T_in, N, C)` → output `(B, T_out, N, C)` where N = 3,720 nodes, C = 6 pollutants. The model zoo includes **STGCN**, **DCRNN**, **Graph WaveNet**, **AGCRN**, **ASTGCN**, **STTN**, **PDFormer**, **DSTAGNN**, **D2STGNN**, **MAGE**, **BiST**, and **IGSTGNN**.
 
 ## Installation
 
