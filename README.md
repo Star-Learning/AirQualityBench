@@ -6,6 +6,8 @@ A global-scale air quality forecasting benchmark for spatio-temporal graph neura
 
 AirQualityBench provides a realistic testbed for air quality prediction by preserving raw observational characteristics that prior benchmarks have removed through imputation: spatially heterogeneous station coverage, pollutant-dependent missingness rates, and irregular temporal gaps. The benchmark spans **5 years (2021–2025)** of hourly measurements across **6 primary pollutants**, with a standardized evaluation protocol covering **12 state-of-the-art STGNN models** at **4 prediction horizons** (6h, 12h, 18h, 24h).
 
+![intro](assets/intro.png)
+
 ### Key Features
 
 - **Global scale**: 3,720 active stations selected from ~19,500 OpenAQ stations, spanning 7 continents
@@ -13,6 +15,11 @@ AirQualityBench provides a realistic testbed for air quality prediction by prese
 - **Physical-scale metrics**: All metrics (MAE, MSE, RMSE, MAPE) computed in original concentration units after inverse normalization
 - **Multi-pollutant**: 6 pollutants — PM2.5, PM10, NO2, O3, SO2, CO
 - **Comprehensive model zoo**: 12 models covering GNN-based, RNN-based, Transformer-based, and hybrid architectures
+
+## News
+
+- **2026.05** — The AirQualityBench dataset is now available on Hugging Face: [huggingface.co/datasets/xuxing123/AirQualityBench](https://huggingface.co/datasets/xuxing123/AirQualityBench)
+- **2026.04** — Initial release of AirQualityBench on GitHub.
 
 ## Dataset
 
@@ -33,6 +40,8 @@ data/
 ├── aq_compact_2024.h5
 ├── aq_compact_2025.h5
 ├── adj_mx_10.pkl
+├── scaler.csv
+├── selected_nodes_metadata.csv
 ```
 
 After station filtering, 3,720 stations were retained. Raw hourly values are stored in yearly HDF5 files with associated boolean masks encoding valid observations.
