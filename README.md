@@ -4,7 +4,7 @@ A global-scale air quality forecasting benchmark for spatio-temporal graph neura
 
 ## Overview
 
-AirQualityBench provides a realistic testbed for air quality prediction by preserving raw observational characteristics that prior benchmarks have removed through imputation: spatially heterogeneous station coverage, pollutant-dependent missingness rates, and irregular temporal gaps. The benchmark spans **5 years (2021–2025)** of hourly measurements across **6 primary pollutants**, with a standardized evaluation protocol covering **12 state-of-the-art STGNN models** at **4 prediction horizons** (6h, 12h, 18h, 24h).
+AirQualityBench preserves differences in station coverage, pollutant-specific missingness and irregular gaps in hourly observations. The dataset spans **5 years (2021–2025)** and **6 pollutants**. The leaderboard compares **22 forecasting models** at **6h, 12h, 18h and 24h**.
 
 ![intro](assets/intro.png)
 
@@ -12,9 +12,139 @@ AirQualityBench provides a realistic testbed for air quality prediction by prese
 
 - **Global scale**: 3,720 active stations selected from ~19,500 OpenAQ stations, spanning 7 continents
 - **Authentic missingness**: No synthetic imputation; evaluation uses boolean masks to only score valid observations
-- **Physical-scale metrics**: All metrics (MAE, MSE, RMSE, MAPE) computed in original concentration units after inverse normalization
+- **Masked evaluation**: errors are computed on released concentration values after inverse normalization, using valid targets.
 - **Multi-pollutant**: 6 pollutants — PM2.5, PM10, NO2, O3, SO2, CO
-- **Comprehensive model zoo**: 12 models covering GNN-based, RNN-based, Transformer-based, and hybrid architectures
+- **Model coverage**: 12 original baselines and 10 additional forecasting models evaluated on the same station network
+
+<!-- COMBINED-LEADERBOARD:START -->
+
+## Leaderboard
+
+Each table ranks the models on the 2025 test set by Macro NMAE (lower is better). The score averages the six pollutant MAEs after dividing each by its training standard deviation plus `1e-5`. Each score covers all forecast leads from hour 1 through the selected horizon. Test origins count hourly forecast starts, and valid labels count the station–pollutant observations scored across all leads.
+
+The ten additional models use benchmark-specific adaptations. All models use the same test origins at 24h. The shorter horizons cover different numbers of origins, shown alongside each score.
+
+<details open>
+<summary>6-hour forecast</summary>
+
+| Rank | Model | Macro NMAE ↓ | Macro NRMSE ↓ | Test origins | Valid labels |
+|---:|---|---:|---:|---:|---:|
+| 1 | DCRNN | 0.15723 | 0.55570 | 8,731 | 388,247,642 |
+| 2 | D2STGNN | 0.15732 | 0.52422 | 8,731 | 388,247,642 |
+| 3 | STTN | 0.15817 | 0.51574 | 8,731 | 388,247,642 |
+| 4 | Graph WaveNet | 0.16054 | 0.53718 | 8,731 | 388,247,642 |
+| 5 | MAGE | 0.16666 | 0.51395 | 8,731 | 388,247,642 |
+| 6 | STGCN | 0.17685 | 0.53688 | 8,731 | 388,247,642 |
+| 7 | PDFormer | 0.18772 | 0.59648 | 8,731 | 388,247,642 |
+| 8 | STPGNN | 0.19211 | 0.56113 | 8,713 | 387,432,870 |
+| 9 | SOFTS | 0.19298 | 0.62221 | 8,713 | 387,432,870 |
+| 10 | STBP | 0.19763 | 0.57002 | 8,713 | 387,432,870 |
+| 11 | STSGNN | 0.20160 | 0.61293 | 8,713 | 387,432,870 |
+| 12 | DSTAGNN | 0.20479 | 0.60442 | 8,731 | 388,247,642 |
+| 13 | RPMixer | 0.20573 | 0.56972 | 8,713 | 387,432,870 |
+| 14 | AGCRN (corrected) | 0.21785 | 0.65337 | 8,731 | 388,247,642 |
+| 15 | PatchSTG | 0.22000 | 0.57465 | 8,713 | 387,432,870 |
+| 16 | STDN | 0.22191 | 0.65000 | 8,713 | 387,432,870 |
+| 17 | BigST | 0.22662 | 0.58478 | 8,713 | 387,432,870 |
+| 18 | BiST | 0.27373 | 0.71606 | 8,731 | 388,247,642 |
+| 19 | ASTGCN | 0.28424 | 0.73623 | 8,731 | 388,247,642 |
+| 20 | MSTHG | 0.34498 | 0.79989 | 8,713 | 387,432,870 |
+| 21 | HimNet | 0.39574 | 0.76726 | 8,713 | 387,432,870 |
+| 22 | IGSTGNN | 0.42341 | 0.93023 | 8,731 | 388,247,642 |
+
+</details>
+
+<details>
+<summary>12-hour forecast</summary>
+
+| Rank | Model | Macro NMAE ↓ | Macro NRMSE ↓ | Test origins | Valid labels |
+|---:|---|---:|---:|---:|---:|
+| 1 | STTN | 0.18472 | 0.56286 | 8,725 | 775,971,280 |
+| 2 | D2STGNN | 0.18908 | 0.58232 | 8,725 | 775,971,280 |
+| 3 | Graph WaveNet | 0.19394 | 0.59569 | 8,725 | 775,971,280 |
+| 4 | DCRNN | 0.19720 | 0.62368 | 8,725 | 775,971,280 |
+| 5 | PDFormer | 0.19753 | 0.61484 | 8,725 | 775,971,280 |
+| 6 | MAGE | 0.19998 | 0.57110 | 8,725 | 775,971,280 |
+| 7 | STPGNN | 0.20505 | 0.58558 | 8,713 | 774,882,931 |
+| 8 | SOFTS | 0.20787 | 0.63611 | 8,713 | 774,882,931 |
+| 9 | STGCN | 0.20838 | 0.59496 | 8,725 | 775,971,280 |
+| 10 | STBP | 0.21085 | 0.59418 | 8,713 | 774,882,931 |
+| 11 | RPMixer | 0.21799 | 0.59495 | 8,713 | 774,882,931 |
+| 12 | STSGNN | 0.21911 | 0.64187 | 8,713 | 774,882,931 |
+| 13 | STDN | 0.22743 | 0.65807 | 8,713 | 774,882,931 |
+| 14 | AGCRN (corrected) | 0.23078 | 0.67539 | 8,725 | 775,971,280 |
+| 15 | PatchSTG | 0.23259 | 0.60043 | 8,713 | 774,882,931 |
+| 16 | DSTAGNN | 0.23367 | 0.66119 | 8,725 | 775,971,280 |
+| 17 | BigST | 0.23915 | 0.60872 | 8,713 | 774,882,931 |
+| 18 | ASTGCN | 0.33537 | 0.78361 | 8,725 | 775,971,280 |
+| 19 | MSTHG | 0.34992 | 0.80235 | 8,713 | 774,882,931 |
+| 20 | HimNet | 0.37750 | 0.76397 | 8,713 | 774,882,931 |
+| 21 | BiST | 0.38968 | 0.86559 | 8,725 | 775,971,280 |
+| 22 | IGSTGNN | 0.50359 | 1.00684 | 8,725 | 775,971,280 |
+
+</details>
+
+<details>
+<summary>18-hour forecast</summary>
+
+| Rank | Model | Macro NMAE ↓ | Macro NRMSE ↓ | Test origins | Valid labels |
+|---:|---|---:|---:|---:|---:|
+| 1 | STTN | 0.18196 | 0.56195 | 8,719 | 1,163,152,821 |
+| 2 | D2STGNN | 0.18532 | 0.58465 | 8,719 | 1,163,152,821 |
+| 3 | Graph WaveNet | 0.19386 | 0.59481 | 8,719 | 1,163,152,821 |
+| 4 | DCRNN | 0.19775 | 0.62503 | 8,719 | 1,163,152,821 |
+| 5 | MAGE | 0.19894 | 0.57268 | 8,719 | 1,163,152,821 |
+| 6 | STGCN | 0.20088 | 0.57442 | 8,719 | 1,163,152,821 |
+| 7 | PDFormer | 0.20751 | 0.63441 | 8,719 | 1,163,152,821 |
+| 8 | STPGNN | 0.21085 | 0.59751 | 8,713 | 1,162,338,049 |
+| 9 | SOFTS | 0.21466 | 0.64235 | 8,713 | 1,162,338,049 |
+| 10 | STBP | 0.21532 | 0.60199 | 8,713 | 1,162,338,049 |
+| 11 | STSGNN | 0.22229 | 0.64559 | 8,713 | 1,162,338,049 |
+| 12 | RPMixer | 0.22393 | 0.60843 | 8,713 | 1,162,338,049 |
+| 13 | STDN | 0.22870 | 0.65866 | 8,713 | 1,162,338,049 |
+| 14 | AGCRN (corrected) | 0.23541 | 0.68098 | 8,719 | 1,163,152,821 |
+| 15 | PatchSTG | 0.23752 | 0.61190 | 8,713 | 1,162,338,049 |
+| 16 | BigST | 0.24178 | 0.61468 | 8,713 | 1,162,338,049 |
+| 17 | DSTAGNN | 0.25322 | 0.69302 | 8,719 | 1,163,152,821 |
+| 18 | ASTGCN | 0.30137 | 0.76500 | 8,719 | 1,163,152,821 |
+| 19 | MSTHG | 0.35742 | 0.81604 | 8,713 | 1,162,338,049 |
+| 20 | HimNet | 0.36950 | 0.76199 | 8,713 | 1,162,338,049 |
+| 21 | BiST | 0.41865 | 0.89353 | 8,719 | 1,163,152,821 |
+| 22 | IGSTGNN | 0.50235 | 1.00669 | 8,719 | 1,163,152,821 |
+
+</details>
+
+<details>
+<summary>24-hour forecast</summary>
+
+| Rank | Model | Macro NMAE ↓ | Macro NRMSE ↓ | Test origins | Valid labels |
+|---:|---|---:|---:|---:|---:|
+| 1 | Graph WaveNet | 0.18130 | 0.58020 | 8,713 | 1,549,788,731 |
+| 2 | DCRNN | 0.19415 | 0.61693 | 8,713 | 1,549,788,731 |
+| 3 | STGCN | 0.20406 | 0.58454 | 8,713 | 1,549,788,731 |
+| 4 | D2STGNN | 0.20911 | 0.62193 | 8,713 | 1,549,788,731 |
+| 5 | PDFormer | 0.20942 | 0.62842 | 8,713 | 1,549,788,731 |
+| 6 | STTN | 0.21053 | 0.60535 | 8,713 | 1,549,788,731 |
+| 7 | STPGNN | 0.21350 | 0.60294 | 8,713 | 1,549,788,731 |
+| 8 | STBP | 0.21815 | 0.60807 | 8,713 | 1,549,788,731 |
+| 9 | SOFTS | 0.21915 | 0.64681 | 8,713 | 1,549,788,731 |
+| 10 | MAGE | 0.22194 | 0.61144 | 8,713 | 1,549,788,731 |
+| 11 | STSGNN | 0.22223 | 0.64302 | 8,713 | 1,549,788,731 |
+| 12 | RPMixer | 0.22572 | 0.61237 | 8,713 | 1,549,788,731 |
+| 13 | STDN | 0.22928 | 0.65723 | 8,713 | 1,549,788,731 |
+| 14 | AGCRN (corrected) | 0.23525 | 0.67826 | 8,713 | 1,549,788,731 |
+| 15 | PatchSTG | 0.23782 | 0.61435 | 8,713 | 1,549,788,731 |
+| 16 | BigST | 0.24255 | 0.61792 | 8,713 | 1,549,788,731 |
+| 17 | DSTAGNN | 0.27296 | 0.71212 | 8,713 | 1,549,788,731 |
+| 18 | ASTGCN | 0.30121 | 0.76119 | 8,713 | 1,549,788,731 |
+| 19 | HimNet | 0.36312 | 0.75736 | 8,713 | 1,549,788,731 |
+| 20 | MSTHG | 0.36383 | 0.82438 | 8,713 | 1,549,788,731 |
+| 21 | BiST | 0.42287 | 0.90418 | 8,713 | 1,549,788,731 |
+| 22 | IGSTGNN | 0.50393 | 1.00638 | 8,713 | 1,549,788,731 |
+
+</details>
+
+<!-- COMBINED-LEADERBOARD:END -->
 
 ## News
 
