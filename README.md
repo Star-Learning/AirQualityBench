@@ -1,17 +1,27 @@
-# AirQualityBench
+<h1 align="center">AirQualityBench</h1>
 
-AirQualityBench evaluates hourly forecasts for six air pollutants at **3,720 OpenAQ monitoring stations**. The 2021–2025 release preserves gaps in the station records. Across all stations, hours and pollutants, **25.34%** of readings are available.
+<p align="center"><strong>Global air quality forecasting</strong><br>3,720 monitoring stations · 6 pollutants · 2021–2025</p>
 
-**[Project website](https://star-learning.github.io/AirQualityBench/?lang=en)**
+<p align="center"><a href="https://star-learning.github.io/AirQualityBench/?lang=en"><strong>Project website</strong></a></p>
 
-![Locations of 3,720 monitoring stations and the percentage of station-hours with a valid reading for each of six pollutants, 2021–2025.](assets/intro.png)
+Air quality stations measure different pollutants and often report at different times. In the five-year OpenAQ record used here, just **25.34%** of all possible station–hour–pollutant readings are available. Models use the preceding 24 hours to forecast PM₂.₅, PM₁₀, NO₂, O₃, SO₂ and CO. Only recorded targets contribute to the evaluation.
+
+![Locations of 3,720 monitoring stations and the share of station-hours with a valid reading for each pollutant, 2021–2025.](assets/intro.png)
+
+## News
+
+- **November 30, 2026** · Added results for **10 new baselines**, bringing the benchmark to **22 models**. BigST, HimNet, MSTHG, PatchSTG, RPMixer, SOFTS, STBP, STDN, STPGNN and STSGNN now have scores at 6, 12, 18 and 24 hours. Their hourly predictions can also be compared on the project website.
+- **May 26, 2026** · Added a Hugging Face download for the processed dataset.
+- **April 30, 2026** · Released the original benchmark code on GitHub.
 
 <!-- Regenerate the table from the website data with: python scripts/sync_readme_leaderboard.py -->
 <!-- COMBINED-LEADERBOARD:START -->
 
 ## Leaderboard
 
-Scores cover forecast hours 1 through each horizon on the 2025 test set. Macro NMAE is the unweighted mean of `MAE / (published standard deviation + 1e-5)` across pollutants. Lower is better. Superscripts give the rank within each column. Rows follow the 24 h ranking.
+**2025 test set · Macro NMAE (lower is better)**
+
+Each column scores forecast hours 1 through the stated horizon. Superscripts show the rank within each column. Rows are ordered by the 24 h result.
 
 | Model | 6 h | 12 h | 18 h | 24 h |
 |:---|---:|---:|---:|---:|
@@ -38,29 +48,22 @@ Scores cover forecast hours 1 through each horizon on the 2025 test set. Macro N
 | BiST | 0.27373 <sup>18</sup> | 0.38968 <sup>21</sup> | 0.41865 <sup>21</sup> | 0.42287 <sup>21</sup> |
 | IGSTGNN | 0.42341 <sup>22</sup> | 0.50359 <sup>22</sup> | 0.50235 <sup>22</sup> | 0.50393 <sup>22</sup> |
 
-All published 24 h scores use the same 8,713 hourly forecast origins. At shorter horizons, the number of origins varies by model.
+Macro NMAE gives each pollutant equal weight. For each pollutant, its MAE is divided by its published standard deviation plus `1e-5` before the six values are averaged. All published 24 h scores use the same 8,713 hourly forecast origins. At shorter horizons, the number of origins varies by model.
 
 <!-- COMBINED-LEADERBOARD:END -->
 
 ## Dataset
 
-The processed benchmark and its station metadata are available on [Hugging Face](https://huggingface.co/datasets/xuxing123/AirQualityBench). The observations come from [OpenAQ](https://openaq.org/).
+Download the **[processed benchmark on Hugging Face](https://huggingface.co/datasets/xuxing123/AirQualityBench)** and place the files in `./data/`. The release contains hourly [OpenAQ](https://openaq.org/) observations, the masks that identify valid readings, station metadata and the spatial graph.
 
-| Download | Period | Contents |
-|:---|:---|:---|
-| [Processed dataset mirror](https://pan.baidu.com/s/1EXLj3Mwe_kPdYzGN7M1z3Q?pwd=m457) | 2021–2025 | Yearly HDF5 files, station graph and normalization statistics. Extraction code `m457`. |
-| [Raw hourly archive](https://pan.baidu.com/s/1gK7K4KbXzwW2EuaHAD1Q8w?pwd=yqda) | 2017–2025 | Daily archives of hourly CSV readings by station. Extraction code `yqda`. |
-
-| Split | Years | Hourly slots |
+| Split | Calendar years | Hourly time steps |
 |:---|:---|---:|
 | Training | 2021–2023 | 26,280 |
 | Validation | 2024 | 8,784 |
 | Test | 2025 | 8,760 |
 
 <details>
-<summary>Dataset files and normalization statistics</summary>
-
-Extract the processed files into `./data/`.
+<summary>File layout and pollutant order</summary>
 
 ```text
 data/
@@ -74,9 +77,16 @@ data/
 └── selected_nodes_metadata.csv
 ```
 
-Each yearly HDF5 file stores `values` (float32) and `masks` (boolean) with shape `(hours, 3720, 6)`. The `station_ids` and `params` arrays give the station and pollutant order. Station coordinates are in `selected_nodes_metadata.csv`. The graph connects each station to its ten nearest neighbors by haversine distance and assigns Gaussian distance weights.
+Each yearly HDF5 file contains `values` (float32) and `masks` (boolean), both shaped `(hours, 3720, 6)`. The `station_ids` array gives the station order. The `params` array lists the channels in the order `pm25`, `pm10`, `no2`, `o3`, `so2`, `co`.
 
-The released `scaler.csv` contains the following per-pollutant normalization statistics.
+Station coordinates are in `selected_nodes_metadata.csv`. The spatial graph uses haversine distance to find each station’s ten nearest neighbors and applies Gaussian weights to the edges.
+
+</details>
+
+<details>
+<summary>Normalization statistics</summary>
+
+The released `scaler.csv` provides a mean and standard deviation for each pollutant. The table rounds the values to two decimal places. Observations retain the numerical scales of the source records, whose units can vary within a pollutant.
 
 | Pollutant | Mean | Standard deviation |
 |:---|---:|---:|
@@ -89,79 +99,67 @@ The released `scaler.csv` contains the following per-pollutant normalization sta
 
 </details>
 
-## Models
-
-The leaderboard compares 22 models. The 12 baselines available through `main.py` are STGCN, DCRNN, Graph WaveNet, AGCRN, ASTGCN, STTN, PDFormer, DSTAGNN, D2STGNN, MAGE, BiST and IGSTGNN. Their inputs and outputs have shape `(batch, hours, stations, pollutants)`.
-
-## Installation
-
-```bash
-pip install torch numpy pandas h5py tqdm
-```
-
-## Quick Start
-
-```bash
-# Train STGCN with 24h input, 12h prediction
-python main.py --model stgcn --w_in 24 --w_out 12 --step 12 --batch_size 32 --epochs 50 --gpu 0
-```
-
 <details>
-<summary>Command-line arguments</summary>
+<summary>Mirror and raw hourly archive</summary>
 
-| Argument | Default | Description |
-|----------|---------|-------------|
-| `--model` | `stgcn` | Model: `stgcn`, `dcrnn`, `gwn`, `agcrn`, `pdformer`, `astgcn`, `sttn`, `dstagnn`, `d2stgnn`, `mage`, `bist`, `igstgnn` |
-| `--data_dir` | `./data` | Path to HDF5 files |
-| `--scaler_path` | `./data/scaler.csv` | Path to normalization scaler |
-| `--adj_path` | `./data/adj_mx_10.pkl` | Path to adjacency matrix |
-| `--output_dir` | `./outputs` | Experiment output directory |
-| `--w_in` | `24` | Input window size (hours) |
-| `--w_out` | `24` | Output window size (hours) |
-| `--step` | `1` | Sliding window step |
-| `--batch_size` | `64` | Batch size |
-| `--lr` | `0.001` | Learning rate |
-| `--epochs` | `100` | Number of epochs |
-| `--gpu` | `0` | GPU device ID |
-| `--weight_decay` | `1e-5` | Weight decay |
-| `--resume_dir` | `""` | Checkpoint resume directory |
+| Download | Years | Contents | Extraction code |
+|:---|:---|:---|:---|
+| [Processed dataset mirror](https://pan.baidu.com/s/1EXLj3Mwe_kPdYzGN7M1z3Q?pwd=m457) | 2021–2025 | Yearly HDF5 files, graph and normalization statistics | `m457` |
+| [Raw hourly archive](https://pan.baidu.com/s/1gK7K4KbXzwW2EuaHAD1Q8w?pwd=yqda) | 2017–2025 | Daily archives of station-level CSV files | `yqda` |
 
 </details>
 
-### Batch runner scripts
+## Quick start
 
-The `runner/` directory contains 48 scripts for the 12 baseline models and four horizons.
+With the processed data in `./data/`, run the following from the repository root to train STGCN on 24 hours of history and forecast the next 24 hours.
+
 ```bash
-bash runner/run_stgcn_24_12.sh
-bash runner/run_gwn_24_24.sh
-bash runner/run_pdformer_24_6.sh
+python -m pip install torch numpy pandas h5py tqdm
+python main.py --model stgcn --w_in 24 --w_out 24 --batch_size 1 --epochs 50
 ```
 
-## Metrics
-
-After inverse normalization, the baseline evaluator computes errors on the released numerical scale of each pollutant. Source units can vary within a pollutant. Only observations flagged as valid contribute to the errors below.
-
-- **MAE**: `Σ|pred - label| · mask / Σ mask`
-- **MSE**: `Σ(pred - label)² · mask / Σ mask`
-- **RMSE**: `√MSE`
-- **MAPE**: `Σ(|pred - label| / (|label| + ε)) · mask / Σ mask`
-
-The baseline evaluator reports each metric separately for each pollutant and pooled over all valid observations. Its MAPE denominator uses `|label| + 0.1`.
-
-## Baseline training
-
-- **Optimizer**: Adam with ReduceLROnPlateau scheduler (patience=5, factor=0.5)
-- **Training objective**: Masked MAE on normalized values
-- **Checkpointing**: Best model selected by validation Global_MAE
-- **Resume**: Auto-detects existing checkpoints via `--resume_dir`
-- **Logging**: Per-epoch CSV with all global and per-pollutant metrics
-
+The [reference trainer](main.py) supports 12 baseline architectures. It writes per-epoch metrics to `results.csv` and saves the weights with the lowest validation `Global_MAE` in the run directory under `outputs/`.
 
 <details>
-<summary>Release history</summary>
+<summary>Available models and example runs</summary>
 
-- May 2026 · Dataset released on Hugging Face.
-- April 2026 · Initial GitHub release.
+Choose a model with `--model`. The available identifiers are `stgcn`, `dcrnn`, `gwn` (Graph WaveNet), `agcrn`, `astgcn`, `sttn`, `pdformer`, `dstagnn`, `d2stgnn`, `mage`, `bist` and `igstgnn`. Each [model](models/) takes inputs and returns predictions shaped `(batch, hours, stations, pollutants)`.
+
+The [runner directory](runner/) contains 48 shell scripts covering the 12 models at four output lengths. For example, this script trains Graph WaveNet for a 24-hour forecast.
+
+```bash
+bash runner/run_gwn_24_24.sh
+```
+
+</details>
+
+<details>
+<summary>Command-line reference</summary>
+
+| Option | Default | Purpose |
+|:---|:---|:---|
+| `--model` | `stgcn` | Baseline architecture |
+| `--data_dir` | `./data` | Directory containing yearly HDF5 files |
+| `--adj_path` | `./data/adj_mx_10.pkl` | Station graph |
+| `--scaler_path` | `./data/scaler.csv` | Pollutant normalization statistics |
+| `--w_in` / `--w_out` | `24` / `24` | Hours of history and hours to forecast |
+| `--step` | `1` | Hours between consecutive window starts in each split |
+| `--batch_size` / `--epochs` | `64` / `100` | Windows per batch and training epochs |
+| `--lr` / `--weight_decay` | `0.001` / `1e-5` | Adam learning rate and weight decay |
+| `--gpu` | `0` | CUDA device index when CUDA is available |
+| `--output_dir` | `./outputs` | Parent directory for training runs |
+| `--resume_dir` | Empty | Existing run directory containing saved weights and logs |
+
+</details>
+
+<details>
+<summary>Training and evaluation in the reference trainer</summary>
+
+Training minimizes masked MAE on standardized values with Adam. The learning-rate scheduler monitors validation `Global_MAE` with a patience of five epochs and a reduction factor of 0.5.
+
+At each epoch the trainer computes MAE, MSE, RMSE and MAPE on the validation and test splits after inverse normalization. Each batch produces one set of metrics across all valid observations and one set per pollutant. The CSV records the mean of the batch metrics. MAPE uses `abs(target) + 0.1` in its denominator.
+
+To continue a run, pass its directory through `--resume_dir`. The trainer loads the saved best weights and continues from the epoch following that checkpoint with a fresh optimizer and scheduler.
 
 </details>
 

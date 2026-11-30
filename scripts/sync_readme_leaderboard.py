@@ -35,9 +35,9 @@ def leaderboard_markdown(benchmark):
     years = ", ".join(str(year) for year in benchmark["dataset"]["splits"]["test"])
     lines = [
         "## Leaderboard", "",
-        f"Scores cover forecast hours 1 through each horizon on the {years} test set. "
-        "Macro NMAE is the unweighted mean of `MAE / (published standard deviation + 1e-5)` across "
-        "pollutants. Lower is better. Superscripts give the rank within each column. Rows follow the 24 h ranking.", "",
+        f"**{years} test set · Macro NMAE (lower is better)**", "",
+        "Each column scores forecast hours 1 through the stated horizon. Superscripts show the rank "
+        "within each column. Rows are ordered by the 24 h result.", "",
         "| Model | " + " | ".join(f"{h} h" for h in horizons) + " |",
         "|:---|" + "---:|" * len(horizons),
     ]
@@ -55,7 +55,8 @@ def leaderboard_markdown(benchmark):
             cells.append(f'{value} <sup>{score["rank"]}</sup>')
         lines.append("| " + " | ".join(cells) + " |")
 
-    notes = []
+    notes = ["Macro NMAE gives each pollutant equal weight. For each pollutant, its MAE is divided "
+             "by its published standard deviation plus `1e-5` before the six values are averaged."]
     if len(origins[24]) == 1:
         notes.append(f"All published 24 h scores use the same {next(iter(origins[24])):,} hourly forecast origins.")
     elif origins[24]:
