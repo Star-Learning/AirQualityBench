@@ -9,7 +9,7 @@ function initialLanguage() {
     const saved = localStorage.getItem(storageKey);
     if (supported.has(saved)) return saved;
   } catch { /* The switch also works without local storage. */ }
-  return 'zh';
+  return 'en';
 }
 
 let language = initialLanguage();

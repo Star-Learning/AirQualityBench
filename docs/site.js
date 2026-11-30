@@ -60,13 +60,14 @@ function hero(data) {
       <dl class="hero-stats">
         <div><dt data-copy="stations"></dt><dd>${fmt(d.stationCount)}</dd></div>
         <div><dt data-copy="pollutants"></dt><dd>${d.pollutants.length}</dd></div>
-        <div><dt data-copy="models"></dt><dd>${data.models.length}</dd></div>
+        <div><dt data-copy="models"></dt><dd>${data.models.filter(m => Object.keys(m.scores).length).length}</dd></div>
       </dl>
     </div><figure class="hero-map"></figure></section>`;
 }
 
 function rowsAt(data,h) {
-  return data.models.map(m=>({id:m.id,name:m.name,...m.scores[h]})).sort((a,b)=>a.rank-b.rank);
+  return data.models.filter(m => m.scores[h]).map(m => ({id: m.id, name: m.name, ...m.scores[h]}))
+    .sort((a,b) => a.rank-b.rank);
 }
 function pollutantDetail(row, pollutants, words) {
   const metrics = pollutants.map(({id, label}) => `
@@ -84,7 +85,7 @@ function pollutantDetail(row, pollutants, words) {
     </section></td></tr>`;
 }
 
-function drawTable(host, rows, pollutants, openId) {
+function drawTable(host, rows, pollutants, openId, emptyText) {
   const w = siteCopy();
   const body = rows.map(r => {
     const isOpen = r.id === openId;
@@ -100,7 +101,7 @@ function drawTable(host, rows, pollutants, openId) {
   host.innerHTML=`<div class="table-scroll"><table aria-label="${w.table}" aria-describedby="origin-note"><thead><tr>
     <th scope="col">${w.rank}</th><th scope="col">${w.model}</th><th scope="col" class="num">Macro NMAE ↓</th>
     <th scope="col" class="num">Macro NRMSE</th><th scope="col" class="num">${w.origins}</th><th scope="col" class="num">${w.targets}</th>
-    </tr></thead><tbody>${body}</tbody></table></div>${rows.length?'':`<p class="empty" role="status">${w.empty}</p>`}`;
+    </tr></thead><tbody>${body}</tbody></table></div>${rows.length?'':`<p class="empty" role="status">${emptyText}</p>`}`;
 }
 
 function downloadScores(rows, horizon, pollutants) {
@@ -141,14 +142,18 @@ function leaderboard(host,data) {
     const allRows = rowsAt(data, horizon.value);
     const rows=filtered(allRows), visible=expanded||search.value.trim()?rows:rows.slice(0,previewCount);
     if (!visible.some(r => r.id === openId)) openId = null;
-    drawTable(table, visible, pollutants, openId);
     const w=siteCopy();
+    drawTable(table, visible, pollutants, openId, allRows.length ? w.empty : w.noScores);
     const originCounts = allRows.map(r => r.testOrigins);
-    const minimum = Math.min(...originCounts), maximum = Math.max(...originCounts);
-    origins.textContent = minimum === maximum
-      ? w.sharedOrigins(horizon.value, fmt(minimum))
-      : w.mixedOrigins(horizon.value, fmt(minimum), fmt(maximum));
-    count.textContent=w.count(visible.length,data.models.length);
+    origins.hidden = originCounts.length === 0;
+    origins.textContent = '';
+    if (originCounts.length) {
+      const minimum = Math.min(...originCounts), maximum = Math.max(...originCounts);
+      origins.textContent = minimum === maximum
+        ? w.sharedOrigins(horizon.value, fmt(minimum))
+        : w.mixedOrigins(horizon.value, fmt(minimum), fmt(maximum));
+    }
+    count.textContent=w.count(visible.length,allRows.length);
     expand.hidden=rows.length<=previewCount||Boolean(search.value.trim());
     expand.textContent=expanded?w.collapse:w.expand(rows.length);
     expand.setAttribute('aria-expanded',String(expanded));

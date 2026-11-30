@@ -1,174 +1,68 @@
 # AirQualityBench
 
-A global-scale air quality forecasting benchmark for spatio-temporal graph neural networks, featuring **3,720 monitoring stations** across the world with **authentic missing patterns** and **physical-scale evaluation**.
+AirQualityBench evaluates hourly forecasts for six air pollutants at **3,720 OpenAQ monitoring stations**. The 2021–2025 release preserves gaps in the station records. Across all stations, hours and pollutants, **25.34%** of readings are available.
 
-## Interactive benchmark site
+**[Project website](https://star-learning.github.io/AirQualityBench/?lang=en)**
 
-[English website](https://star-learning.github.io/AirQualityBench/?lang=en) · [中文网站](https://star-learning.github.io/AirQualityBench/?lang=zh)
+![Locations of 3,720 monitoring stations and the percentage of station-hours with a valid reading for each of six pollutants, 2021–2025.](assets/intro.png)
 
-The website shows the station network, forecast replay, leaderboard, and dataset coverage. Each replay follows one station and forecast origin from the 2025 test split. Use **Select models** to compare any combination of the 22 leaderboard models across six synchronized pollutant charts. Graph WaveNet, DCRNN, and STGCN are selected on the first visit. The browser remembers later selections, including an observations-only view. The visible replay loops by default and starts paused when the browser requests reduced motion. Use the shared timeline to inspect the same hour across all six charts.
-
-## Overview
-
-AirQualityBench preserves differences in station coverage, pollutant-specific missingness and irregular gaps in hourly observations. The dataset spans **5 years (2021–2025)** and **6 pollutants**. The leaderboard compares **22 forecasting models** at **6h, 12h, 18h and 24h**.
-
-![intro](assets/intro.png)
-
-### Key Features
-
-- **Global scale**: 3,720 active stations selected from ~19,500 OpenAQ stations, spanning 7 continents
-- **Authentic missingness**: No synthetic imputation; evaluation uses boolean masks to only score valid observations
-- **Masked evaluation**: errors are computed on released concentration values after inverse normalization, using valid targets.
-- **Multi-pollutant**: 6 pollutants — PM2.5, PM10, NO2, O3, SO2, CO
-- **Model coverage**: 12 original baselines and 10 additional forecasting models evaluated on the same station network
-
+<!-- Regenerate the table from the website data with: python scripts/sync_readme_leaderboard.py -->
 <!-- COMBINED-LEADERBOARD:START -->
 
 ## Leaderboard
 
-Each table ranks the models on the 2025 test set by Macro NMAE (lower is better). The score averages the six pollutant MAEs after dividing each by its training standard deviation plus `1e-5`. Each score covers all forecast leads from hour 1 through the selected horizon. Test origins count hourly forecast starts, and valid labels count the station–pollutant observations scored across all leads.
+Scores cover forecast hours 1 through each horizon on the 2025 test set. Macro NMAE is the unweighted mean of `MAE / (published standard deviation + 1e-5)` across pollutants. Lower is better. Superscripts give the rank within each column. Rows follow the 24 h ranking.
 
-The ten additional models use benchmark-specific adaptations. All models use the same test origins at 24h. The shorter horizons cover different numbers of origins, shown alongside each score.
+| Model | 6 h | 12 h | 18 h | 24 h |
+|:---|---:|---:|---:|---:|
+| Graph WaveNet | 0.16054 <sup>4</sup> | 0.19394 <sup>3</sup> | 0.19386 <sup>3</sup> | **0.18130** <sup>1</sup> |
+| DCRNN | **0.15723** <sup>1</sup> | 0.19720 <sup>4</sup> | 0.19775 <sup>4</sup> | 0.19415 <sup>2</sup> |
+| STGCN | 0.17685 <sup>6</sup> | 0.20838 <sup>9</sup> | 0.20088 <sup>6</sup> | 0.20406 <sup>3</sup> |
+| D2STGNN | 0.15732 <sup>2</sup> | 0.18908 <sup>2</sup> | 0.18532 <sup>2</sup> | 0.20911 <sup>4</sup> |
+| PDFormer | 0.18772 <sup>7</sup> | 0.19753 <sup>5</sup> | 0.20751 <sup>7</sup> | 0.20942 <sup>5</sup> |
+| STTN | 0.15817 <sup>3</sup> | **0.18472** <sup>1</sup> | **0.18196** <sup>1</sup> | 0.21053 <sup>6</sup> |
+| STPGNN | 0.19211 <sup>8</sup> | 0.20505 <sup>7</sup> | 0.21085 <sup>8</sup> | 0.21350 <sup>7</sup> |
+| STBP | 0.19763 <sup>10</sup> | 0.21085 <sup>10</sup> | 0.21532 <sup>10</sup> | 0.21815 <sup>8</sup> |
+| SOFTS | 0.19298 <sup>9</sup> | 0.20787 <sup>8</sup> | 0.21466 <sup>9</sup> | 0.21915 <sup>9</sup> |
+| MAGE | 0.16666 <sup>5</sup> | 0.19998 <sup>6</sup> | 0.19894 <sup>5</sup> | 0.22194 <sup>10</sup> |
+| STSGNN | 0.20160 <sup>11</sup> | 0.21911 <sup>12</sup> | 0.22229 <sup>11</sup> | 0.22223 <sup>11</sup> |
+| RPMixer | 0.20573 <sup>13</sup> | 0.21799 <sup>11</sup> | 0.22393 <sup>12</sup> | 0.22572 <sup>12</sup> |
+| STDN | 0.22191 <sup>16</sup> | 0.22743 <sup>13</sup> | 0.22870 <sup>13</sup> | 0.22928 <sup>13</sup> |
+| AGCRN (corrected) | 0.21785 <sup>14</sup> | 0.23078 <sup>14</sup> | 0.23541 <sup>14</sup> | 0.23525 <sup>14</sup> |
+| PatchSTG | 0.22000 <sup>15</sup> | 0.23259 <sup>15</sup> | 0.23752 <sup>15</sup> | 0.23782 <sup>15</sup> |
+| BigST | 0.22662 <sup>17</sup> | 0.23915 <sup>17</sup> | 0.24178 <sup>16</sup> | 0.24255 <sup>16</sup> |
+| DSTAGNN | 0.20479 <sup>12</sup> | 0.23367 <sup>16</sup> | 0.25322 <sup>17</sup> | 0.27296 <sup>17</sup> |
+| ASTGCN | 0.28424 <sup>19</sup> | 0.33537 <sup>18</sup> | 0.30137 <sup>18</sup> | 0.30121 <sup>18</sup> |
+| HimNet | 0.39574 <sup>21</sup> | 0.37750 <sup>20</sup> | 0.36950 <sup>20</sup> | 0.36312 <sup>19</sup> |
+| MSTHG | 0.34498 <sup>20</sup> | 0.34992 <sup>19</sup> | 0.35742 <sup>19</sup> | 0.36383 <sup>20</sup> |
+| BiST | 0.27373 <sup>18</sup> | 0.38968 <sup>21</sup> | 0.41865 <sup>21</sup> | 0.42287 <sup>21</sup> |
+| IGSTGNN | 0.42341 <sup>22</sup> | 0.50359 <sup>22</sup> | 0.50235 <sup>22</sup> | 0.50393 <sup>22</sup> |
 
-<details open>
-<summary>6-hour forecast</summary>
-
-| Rank | Model | Macro NMAE ↓ | Macro NRMSE ↓ | Test origins | Valid labels |
-|---:|---|---:|---:|---:|---:|
-| 1 | DCRNN | 0.15723 | 0.55570 | 8,731 | 388,247,642 |
-| 2 | D2STGNN | 0.15732 | 0.52422 | 8,731 | 388,247,642 |
-| 3 | STTN | 0.15817 | 0.51574 | 8,731 | 388,247,642 |
-| 4 | Graph WaveNet | 0.16054 | 0.53718 | 8,731 | 388,247,642 |
-| 5 | MAGE | 0.16666 | 0.51395 | 8,731 | 388,247,642 |
-| 6 | STGCN | 0.17685 | 0.53688 | 8,731 | 388,247,642 |
-| 7 | PDFormer | 0.18772 | 0.59648 | 8,731 | 388,247,642 |
-| 8 | STPGNN | 0.19211 | 0.56113 | 8,713 | 387,432,870 |
-| 9 | SOFTS | 0.19298 | 0.62221 | 8,713 | 387,432,870 |
-| 10 | STBP | 0.19763 | 0.57002 | 8,713 | 387,432,870 |
-| 11 | STSGNN | 0.20160 | 0.61293 | 8,713 | 387,432,870 |
-| 12 | DSTAGNN | 0.20479 | 0.60442 | 8,731 | 388,247,642 |
-| 13 | RPMixer | 0.20573 | 0.56972 | 8,713 | 387,432,870 |
-| 14 | AGCRN (corrected) | 0.21785 | 0.65337 | 8,731 | 388,247,642 |
-| 15 | PatchSTG | 0.22000 | 0.57465 | 8,713 | 387,432,870 |
-| 16 | STDN | 0.22191 | 0.65000 | 8,713 | 387,432,870 |
-| 17 | BigST | 0.22662 | 0.58478 | 8,713 | 387,432,870 |
-| 18 | BiST | 0.27373 | 0.71606 | 8,731 | 388,247,642 |
-| 19 | ASTGCN | 0.28424 | 0.73623 | 8,731 | 388,247,642 |
-| 20 | MSTHG | 0.34498 | 0.79989 | 8,713 | 387,432,870 |
-| 21 | HimNet | 0.39574 | 0.76726 | 8,713 | 387,432,870 |
-| 22 | IGSTGNN | 0.42341 | 0.93023 | 8,731 | 388,247,642 |
-
-</details>
-
-<details>
-<summary>12-hour forecast</summary>
-
-| Rank | Model | Macro NMAE ↓ | Macro NRMSE ↓ | Test origins | Valid labels |
-|---:|---|---:|---:|---:|---:|
-| 1 | STTN | 0.18472 | 0.56286 | 8,725 | 775,971,280 |
-| 2 | D2STGNN | 0.18908 | 0.58232 | 8,725 | 775,971,280 |
-| 3 | Graph WaveNet | 0.19394 | 0.59569 | 8,725 | 775,971,280 |
-| 4 | DCRNN | 0.19720 | 0.62368 | 8,725 | 775,971,280 |
-| 5 | PDFormer | 0.19753 | 0.61484 | 8,725 | 775,971,280 |
-| 6 | MAGE | 0.19998 | 0.57110 | 8,725 | 775,971,280 |
-| 7 | STPGNN | 0.20505 | 0.58558 | 8,713 | 774,882,931 |
-| 8 | SOFTS | 0.20787 | 0.63611 | 8,713 | 774,882,931 |
-| 9 | STGCN | 0.20838 | 0.59496 | 8,725 | 775,971,280 |
-| 10 | STBP | 0.21085 | 0.59418 | 8,713 | 774,882,931 |
-| 11 | RPMixer | 0.21799 | 0.59495 | 8,713 | 774,882,931 |
-| 12 | STSGNN | 0.21911 | 0.64187 | 8,713 | 774,882,931 |
-| 13 | STDN | 0.22743 | 0.65807 | 8,713 | 774,882,931 |
-| 14 | AGCRN (corrected) | 0.23078 | 0.67539 | 8,725 | 775,971,280 |
-| 15 | PatchSTG | 0.23259 | 0.60043 | 8,713 | 774,882,931 |
-| 16 | DSTAGNN | 0.23367 | 0.66119 | 8,725 | 775,971,280 |
-| 17 | BigST | 0.23915 | 0.60872 | 8,713 | 774,882,931 |
-| 18 | ASTGCN | 0.33537 | 0.78361 | 8,725 | 775,971,280 |
-| 19 | MSTHG | 0.34992 | 0.80235 | 8,713 | 774,882,931 |
-| 20 | HimNet | 0.37750 | 0.76397 | 8,713 | 774,882,931 |
-| 21 | BiST | 0.38968 | 0.86559 | 8,725 | 775,971,280 |
-| 22 | IGSTGNN | 0.50359 | 1.00684 | 8,725 | 775,971,280 |
-
-</details>
-
-<details>
-<summary>18-hour forecast</summary>
-
-| Rank | Model | Macro NMAE ↓ | Macro NRMSE ↓ | Test origins | Valid labels |
-|---:|---|---:|---:|---:|---:|
-| 1 | STTN | 0.18196 | 0.56195 | 8,719 | 1,163,152,821 |
-| 2 | D2STGNN | 0.18532 | 0.58465 | 8,719 | 1,163,152,821 |
-| 3 | Graph WaveNet | 0.19386 | 0.59481 | 8,719 | 1,163,152,821 |
-| 4 | DCRNN | 0.19775 | 0.62503 | 8,719 | 1,163,152,821 |
-| 5 | MAGE | 0.19894 | 0.57268 | 8,719 | 1,163,152,821 |
-| 6 | STGCN | 0.20088 | 0.57442 | 8,719 | 1,163,152,821 |
-| 7 | PDFormer | 0.20751 | 0.63441 | 8,719 | 1,163,152,821 |
-| 8 | STPGNN | 0.21085 | 0.59751 | 8,713 | 1,162,338,049 |
-| 9 | SOFTS | 0.21466 | 0.64235 | 8,713 | 1,162,338,049 |
-| 10 | STBP | 0.21532 | 0.60199 | 8,713 | 1,162,338,049 |
-| 11 | STSGNN | 0.22229 | 0.64559 | 8,713 | 1,162,338,049 |
-| 12 | RPMixer | 0.22393 | 0.60843 | 8,713 | 1,162,338,049 |
-| 13 | STDN | 0.22870 | 0.65866 | 8,713 | 1,162,338,049 |
-| 14 | AGCRN (corrected) | 0.23541 | 0.68098 | 8,719 | 1,163,152,821 |
-| 15 | PatchSTG | 0.23752 | 0.61190 | 8,713 | 1,162,338,049 |
-| 16 | BigST | 0.24178 | 0.61468 | 8,713 | 1,162,338,049 |
-| 17 | DSTAGNN | 0.25322 | 0.69302 | 8,719 | 1,163,152,821 |
-| 18 | ASTGCN | 0.30137 | 0.76500 | 8,719 | 1,163,152,821 |
-| 19 | MSTHG | 0.35742 | 0.81604 | 8,713 | 1,162,338,049 |
-| 20 | HimNet | 0.36950 | 0.76199 | 8,713 | 1,162,338,049 |
-| 21 | BiST | 0.41865 | 0.89353 | 8,719 | 1,163,152,821 |
-| 22 | IGSTGNN | 0.50235 | 1.00669 | 8,719 | 1,163,152,821 |
-
-</details>
-
-<details>
-<summary>24-hour forecast</summary>
-
-| Rank | Model | Macro NMAE ↓ | Macro NRMSE ↓ | Test origins | Valid labels |
-|---:|---|---:|---:|---:|---:|
-| 1 | Graph WaveNet | 0.18130 | 0.58020 | 8,713 | 1,549,788,731 |
-| 2 | DCRNN | 0.19415 | 0.61693 | 8,713 | 1,549,788,731 |
-| 3 | STGCN | 0.20406 | 0.58454 | 8,713 | 1,549,788,731 |
-| 4 | D2STGNN | 0.20911 | 0.62193 | 8,713 | 1,549,788,731 |
-| 5 | PDFormer | 0.20942 | 0.62842 | 8,713 | 1,549,788,731 |
-| 6 | STTN | 0.21053 | 0.60535 | 8,713 | 1,549,788,731 |
-| 7 | STPGNN | 0.21350 | 0.60294 | 8,713 | 1,549,788,731 |
-| 8 | STBP | 0.21815 | 0.60807 | 8,713 | 1,549,788,731 |
-| 9 | SOFTS | 0.21915 | 0.64681 | 8,713 | 1,549,788,731 |
-| 10 | MAGE | 0.22194 | 0.61144 | 8,713 | 1,549,788,731 |
-| 11 | STSGNN | 0.22223 | 0.64302 | 8,713 | 1,549,788,731 |
-| 12 | RPMixer | 0.22572 | 0.61237 | 8,713 | 1,549,788,731 |
-| 13 | STDN | 0.22928 | 0.65723 | 8,713 | 1,549,788,731 |
-| 14 | AGCRN (corrected) | 0.23525 | 0.67826 | 8,713 | 1,549,788,731 |
-| 15 | PatchSTG | 0.23782 | 0.61435 | 8,713 | 1,549,788,731 |
-| 16 | BigST | 0.24255 | 0.61792 | 8,713 | 1,549,788,731 |
-| 17 | DSTAGNN | 0.27296 | 0.71212 | 8,713 | 1,549,788,731 |
-| 18 | ASTGCN | 0.30121 | 0.76119 | 8,713 | 1,549,788,731 |
-| 19 | HimNet | 0.36312 | 0.75736 | 8,713 | 1,549,788,731 |
-| 20 | MSTHG | 0.36383 | 0.82438 | 8,713 | 1,549,788,731 |
-| 21 | BiST | 0.42287 | 0.90418 | 8,713 | 1,549,788,731 |
-| 22 | IGSTGNN | 0.50393 | 1.00638 | 8,713 | 1,549,788,731 |
-
-</details>
+All published 24 h scores use the same 8,713 hourly forecast origins. At shorter horizons, the number of origins varies by model.
 
 <!-- COMBINED-LEADERBOARD:END -->
 
-## News
-
-- **2026.05** — The AirQualityBench dataset is now available on Hugging Face: [huggingface.co/datasets/xuxing123/AirQualityBench](https://huggingface.co/datasets/xuxing123/AirQualityBench)
-- **2026.04** — Initial release of AirQualityBench on GitHub.
-
 ## Dataset
 
-### Download
+The processed benchmark and its station metadata are available on [Hugging Face](https://huggingface.co/datasets/xuxing123/AirQualityBench). The observations come from [OpenAQ](https://openaq.org/).
 
-**Raw hourly data** (2017–2025, .csv): Daily tar.gz archives containing hourly CSV readings per station from OpenAQ. Download: [openaq_tar_gz](https://pan.baidu.com/s/1gK7K4KbXzwW2EuaHAD1Q8w?pwd=yqda) (extraction code: `yqda`)
+| Download | Period | Contents |
+|:---|:---|:---|
+| [Processed dataset mirror](https://pan.baidu.com/s/1EXLj3Mwe_kPdYzGN7M1z3Q?pwd=m457) | 2021–2025 | Yearly HDF5 files, station graph and normalization statistics. Extraction code `m457`. |
+| [Raw hourly archive](https://pan.baidu.com/s/1gK7K4KbXzwW2EuaHAD1Q8w?pwd=yqda) | 2017–2025 | Daily archives of hourly CSV readings by station. Extraction code `yqda`. |
 
-**Processed dataset** (2021–2025, .h5): [aq_data.zip](https://pan.baidu.com/s/1EXLj3Mwe_kPdYzGN7M1z3Q?pwd=m457) (extraction code: `m457`)
+| Split | Years | Hourly slots |
+|:---|:---|---:|
+| Training | 2021–2023 | 26,280 |
+| Validation | 2024 | 8,784 |
+| Test | 2025 | 8,760 |
 
-The dataset is derived from the [OpenAQ](https://openaq.org/) platform. 
+<details>
+<summary>Dataset files and normalization statistics</summary>
 
-After downloading and extracting, place the files under `./data/`:
-```
+Extract the processed files into `./data/`.
+
+```text
 data/
 ├── aq_compact_2021.h5
 ├── aq_compact_2022.h5
@@ -177,42 +71,27 @@ data/
 ├── aq_compact_2025.h5
 ├── adj_mx_10.pkl
 ├── scaler.csv
-├── selected_nodes_metadata.csv
+└── selected_nodes_metadata.csv
 ```
 
-After station filtering, 3,720 stations were retained. Raw hourly values are stored in yearly HDF5 files with associated boolean masks encoding valid observations.
+Each yearly HDF5 file stores `values` (float32) and `masks` (boolean) with shape `(hours, 3720, 6)`. The `station_ids` and `params` arrays give the station and pollutant order. Station coordinates are in `selected_nodes_metadata.csv`. The graph connects each station to its ten nearest neighbors by haversine distance and assigns Gaussian distance weights.
 
-| Pollutant | Mean | Std |
-|-----------|------|-----|
-| PM2.5 | 11.66 | 20.87 |
-| PM10 | 22.08 | 26.47 |
-| NO2 | 13.26 | 16.06 |
-| O3 | 22.48 | 31.81 |
-| SO2 | 4.08 | 8.72 |
+The released `scaler.csv` contains the following per-pollutant normalization statistics.
+
+| Pollutant | Mean | Standard deviation |
+|:---|---:|---:|
+| PM₂.₅ | 11.66 | 20.87 |
+| PM₁₀ | 22.08 | 26.47 |
+| NO₂ | 13.26 | 16.06 |
+| O₃ | 22.48 | 31.81 |
+| SO₂ | 4.08 | 8.72 |
 | CO | 228.46 | 416.08 |
 
-### Data Split
-
-| Split | Years | Approx. Hours |
-|-------|-------|---------------|
-| Train | 2021–2023 | ~26,280 |
-| Validation | 2024 | ~8,784 |
-| Test | 2025 | ~8,760 |
-
-### Data Format
-
-Each yearly HDF5 file (`aq_compact_{year}.h5`) contains:
-- `data`: float32 array of shape `(T, 3720, 6)` — hourly pollutant concentrations
-- `mask`: bool array of shape `(T, 3720, 6)` — valid observation flags
-- `coords`: station metadata array
-
-The spatial adjacency matrix `adj_mx_10.pkl` is constructed via KNN (k=10) with Haversine distance and Gaussian kernel weighting.
-
-
+</details>
 
 ## Models
 
-All models follow a unified interface: input `(B, T_in, N, C)` → output `(B, T_out, N, C)` where N = 3,720 nodes, C = 6 pollutants. The model zoo includes **STGCN**, **DCRNN**, **Graph WaveNet**, **AGCRN**, **ASTGCN**, **STTN**, **PDFormer**, **DSTAGNN**, **D2STGNN**, **MAGE**, **BiST**, and **IGSTGNN**.
+The leaderboard compares 22 models. The 12 baselines available through `main.py` are STGCN, DCRNN, Graph WaveNet, AGCRN, ASTGCN, STTN, PDFormer, DSTAGNN, D2STGNN, MAGE, BiST and IGSTGNN. Their inputs and outputs have shape `(batch, hours, stations, pollutants)`.
 
 ## Installation
 
@@ -227,7 +106,8 @@ pip install torch numpy pandas h5py tqdm
 python main.py --model stgcn --w_in 24 --w_out 12 --step 12 --batch_size 32 --epochs 50 --gpu 0
 ```
 
-### Command-line Arguments
+<details>
+<summary>Command-line arguments</summary>
 
 | Argument | Default | Description |
 |----------|---------|-------------|
@@ -246,28 +126,29 @@ python main.py --model stgcn --w_in 24 --w_out 12 --step 12 --batch_size 32 --ep
 | `--weight_decay` | `1e-5` | Weight decay |
 | `--resume_dir` | `""` | Checkpoint resume directory |
 
-### Batch Runner Scripts
+</details>
 
-Ready-to-use shell scripts for all model × horizon combinations are in `runner/`:
+### Batch runner scripts
+
+The `runner/` directory contains 48 scripts for the 12 baseline models and four horizons.
 ```bash
 bash runner/run_stgcn_24_12.sh
 bash runner/run_gwn_24_24.sh
 bash runner/run_pdformer_24_6.sh
-# ... 48 scripts total
 ```
 
 ## Metrics
 
-All metrics are computed on **physical-scale (de-normalized) values**, with masks applied to ignore missing observations:
+After inverse normalization, the baseline evaluator computes errors on the released numerical scale of each pollutant. Source units can vary within a pollutant. Only observations flagged as valid contribute to the errors below.
 
 - **MAE**: `Σ|pred - label| · mask / Σ mask`
 - **MSE**: `Σ(pred - label)² · mask / Σ mask`
 - **RMSE**: `√MSE`
 - **MAPE**: `Σ(|pred - label| / (|label| + ε)) · mask / Σ mask`
 
-Metrics are reported both globally (averaged over all stations and pollutants) and per-pollutant.
+The baseline evaluator reports each metric separately for each pollutant and pooled over all valid observations. Its MAPE denominator uses `|label| + 0.1`.
 
-## Training
+## Baseline training
 
 - **Optimizer**: Adam with ReduceLROnPlateau scheduler (patience=5, factor=0.5)
 - **Training objective**: Masked MAE on normalized values
@@ -275,6 +156,14 @@ Metrics are reported both globally (averaged over all stations and pollutants) a
 - **Resume**: Auto-detects existing checkpoints via `--resume_dir`
 - **Logging**: Per-epoch CSV with all global and per-pollutant metrics
 
+
+<details>
+<summary>Release history</summary>
+
+- May 2026 · Dataset released on Hugging Face.
+- April 2026 · Initial GitHub release.
+
+</details>
 
 ## License
 
