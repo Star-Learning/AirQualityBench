@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f9fa">
+  <meta name="description" content="探索 AirQualityBench 的全球空气质量监测网络、时空预测排行榜与真实测试样例。">
+  <title>空气质量预测基准 · AirQualityBench</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./forecast.css">
+  <link rel="stylesheet" href="./dataset.css">
+</head>
+<body>
+  <a class="skip" href="#main-content" data-copy="skip">跳到主要内容</a>
+  <header class="topbar">
+    <div class="wrap header-inner">
+      <a class="brand" href="#overview" data-aria="home" aria-label="AirQualityBench 总览"><img src="./assets/mark.svg" alt="" width="31" height="31"><span>AirQualityBench</span></a>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" data-aria="language" aria-label="页面语言">
+          <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="true">中文</button>
+          <button type="button" data-lang="en" lang="en" aria-pressed="false">English</button>
+        </div>
+        <details class="contents">
+          <summary data-aria="contents" aria-label="页内目录"><span class="contents-label" data-copy="contents">页内目录</span><span class="menu-symbol" data-icon="menu"></span></summary>
+          <nav data-aria="contents" aria-label="页内目录">
+            <a href="#forecast" data-copy="forecast">预测对比</a>
+            <a href="#leaderboard" data-copy="leaderboard">模型排行榜</a>
+            <a href="#dataset" data-copy="dataset">数据集介绍</a>
+          </nav>
+        </details>
+        <a class="repo-link" href="https://github.com/Star-Learning/AirQualityBench" data-aria="repo" aria-label="GitHub 项目仓库"><span data-icon="github"></span><span class="repo-name">GitHub</span><span class="repo-arrow" data-icon="external"></span></a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap main-wrap" id="main-content" tabindex="-1">
+    <div id="overview"><p class="load" data-copy="loading">正在读取基准数据…</p></div>
+    <div class="page-section" id="forecast" tabindex="-1"></div>
+    <section class="page-section" id="leaderboard" aria-labelledby="rank-title" tabindex="-1"></section>
+    <div class="page-section" id="dataset" tabindex="-1"></div>
+  </main>
+  <footer><div class="wrap footer-inner"><span>AirQualityBench</span><span><span data-copy="source">数据来源</span> <a href="https://openaq.org/">OpenAQ</a> <i>·</i> <span data-copy="basemap">底图</span> <a href="https://www.naturalearthdata.com/">Natural Earth</a></span></div></footer>
+  <script type="module" src="./site.js"></script>
+</body>
+</html>

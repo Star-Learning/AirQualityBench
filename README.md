@@ -2,6 +2,12 @@
 
 A global-scale air quality forecasting benchmark for spatio-temporal graph neural networks, featuring **3,720 monitoring stations** across the world with **authentic missing patterns** and **physical-scale evaluation**.
 
+## Interactive benchmark site
+
+[English website](https://star-learning.github.io/AirQualityBench/?lang=en) · [中文网站](https://star-learning.github.io/AirQualityBench/?lang=zh)
+
+The website shows the station network, forecast replay, leaderboard, and dataset coverage. Each replay follows one station and forecast origin from the 2025 test split. Use **Select models** to compare any combination of the 22 leaderboard models across six synchronized pollutant charts. Graph WaveNet, DCRNN, and STGCN are selected on the first visit. The browser remembers later selections, including an observations-only view. The visible replay loops by default and starts paused when the browser requests reduced motion. Use the shared timeline to inspect the same hour across all six charts.
+
 ## Overview
 
 AirQualityBench preserves differences in station coverage, pollutant-specific missingness and irregular gaps in hourly observations. The dataset spans **5 years (2021–2025)** and **6 pollutants**. The leaderboard compares **22 forecasting models** at **6h, 12h, 18h and 24h**.
