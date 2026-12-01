@@ -38,7 +38,7 @@ Each column scores forecast hours 1 through the stated horizon. Superscripts sho
 | STSGNN | 0.20160 <sup>11</sup> | 0.21911 <sup>12</sup> | 0.22229 <sup>11</sup> | 0.22223 <sup>11</sup> |
 | RPMixer | 0.20573 <sup>13</sup> | 0.21799 <sup>11</sup> | 0.22393 <sup>12</sup> | 0.22572 <sup>12</sup> |
 | STDN | 0.22191 <sup>16</sup> | 0.22743 <sup>13</sup> | 0.22870 <sup>13</sup> | 0.22928 <sup>13</sup> |
-| AGCRN (corrected) | 0.21785 <sup>14</sup> | 0.23078 <sup>14</sup> | 0.23541 <sup>14</sup> | 0.23525 <sup>14</sup> |
+| AGCRN | 0.21785 <sup>14</sup> | 0.23078 <sup>14</sup> | 0.23541 <sup>14</sup> | 0.23525 <sup>14</sup> |
 | PatchSTG | 0.22000 <sup>15</sup> | 0.23259 <sup>15</sup> | 0.23752 <sup>15</sup> | 0.23782 <sup>15</sup> |
 | BigST | 0.22662 <sup>17</sup> | 0.23915 <sup>17</sup> | 0.24178 <sup>16</sup> | 0.24255 <sup>16</sup> |
 | DSTAGNN | 0.20479 <sup>12</sup> | 0.23367 <sup>16</sup> | 0.25322 <sup>17</sup> | 0.27296 <sup>17</sup> |
