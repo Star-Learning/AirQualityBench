@@ -228,6 +228,7 @@ function setupContents() {
       }
     };
     const updateActive = () => {
+      if (window.scrollY < 140) { setActive(null); return; }
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
       if (atBottom) { setActive(sections.at(-1).id); return; }
       const offset = Math.min(280, window.innerHeight * 0.34);
@@ -235,7 +236,6 @@ function setupContents() {
       for (const sec of sections) {
         if (sec.getBoundingClientRect().top <= offset) activeId = sec.id;
       }
-      if (window.scrollY < 140) activeId = null;
       setActive(activeId);
     };
     window.addEventListener('scroll', updateActive, { passive: true });

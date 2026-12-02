@@ -219,7 +219,7 @@
 .fc-plot .fc-cursor { stroke: #3d6470; stroke-width: 1; stroke-dasharray: 2 2; }
 .fc-plot .fc-pin { stroke: #fff; stroke-width: 1.15; }
 .fc-metrics {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 72px), 1fr)); gap: 6px 8px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 60px), 1fr)); gap: 6px;
   margin: 6px 0 0; padding: 8px 0 0; border-top: 1px solid var(--line-subtle, #ebf0f2);
 }
 .fc-metric { min-width: 0; }
