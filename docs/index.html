@@ -3,10 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f9fa">
+  <meta name="theme-color" content="#f6f8fa">
   <meta name="description" content="Explore the global monitoring network, forecasting leaderboard, and test-set replays.">
   <title>Global Air Quality Forecasting Benchmark · AirQualityBench</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=STIX+Two+Text:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./forecast.css">
   <link rel="stylesheet" href="./dataset.css">
@@ -16,6 +19,11 @@
   <header class="topbar">
     <div class="wrap header-inner">
       <a class="brand" href="#overview" data-aria="home" aria-label="AirQualityBench overview"><img src="./assets/mark.svg" alt="" width="31" height="31"><span>AirQualityBench</span></a>
+      <nav class="primary-nav" data-aria="contents" aria-label="Contents">
+        <a href="#forecast" data-copy="forecast">Forecast comparison</a>
+        <a href="#leaderboard" data-copy="leaderboard">Model leaderboard</a>
+        <a href="#dataset" data-copy="dataset">Dataset</a>
+      </nav>
       <div class="header-actions">
         <div class="lang-switch" role="group" data-aria="language" aria-label="Page language">
           <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>

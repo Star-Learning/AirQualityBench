@@ -29,11 +29,11 @@ function readData(name) {
 
 async function makeMap(host) {
   host.classList.add('atlas');
-  host.innerHTML = `<svg class="atlas-map" viewBox="0 0 720 282" role="img" data-aria="map" aria-label="${siteCopy().map}">
+  host.innerHTML = `<svg class="atlas-map" viewBox="0 0 720 300" role="img" data-aria="map" aria-label="${siteCopy().map}">
       <g class="grid-lines">${[-120,-60,0,60,120].map(lon=>`<path d="M${2*(lon+180)} 0v282"/>`).join('')}${[60,30,0,-30].map(lat=>`<path d="M0 ${2*(82-lat)}h720"/>`).join('')}</g>
       <image href="./assets/world.svg" width="720" height="282"/>
       <g class="station-cloud"></g>
-      <g class="grid-labels">${[[-120,'120°W'],[0,'0°'],[120,'120°E']].map(([lon,label])=>`<text x="${2*(lon+180)}" y="278">${label}</text>`).join('')}</g>
+      <g class="grid-labels">${[[-120,'120°W'],[0,'0°'],[120,'120°E']].map(([lon,label])=>`<text x="${2*(lon+180)}" y="295">${label}</text>`).join('')}</g>
     </svg><figcaption class="atlas-key"><span class="map-dot"></span><span data-copy="stations">${siteCopy().stations}</span></figcaption>`;
   try {
     const {stations} = await readData('stations');
@@ -69,10 +69,10 @@ function rowsAt(data,h) {
   return data.models.filter(m => m.scores[h]).map(m => ({id: m.id, name: m.name, ...m.scores[h]}))
     .sort((a,b) => a.rank-b.rank);
 }
-function pollutantDetail(row, pollutants, words) {
+function pollutantDetail(row, pollutants, words, colSpan) {
   const metrics = pollutants.map(({id, label}) => `
     <div><dt>${esc(label)}</dt><dd>${row.pollutantMae[id].toFixed(5)}</dd></div>`).join('');
-  return `<tr class="detail-row"><td colspan="6">
+  return `<tr class="detail-row"><td colspan="${colSpan}">
     <section id="model-detail-${esc(row.id)}" aria-label="${esc(words.detailLabel(row.name))}">
       <h3>${words.pollutantMetric}</h3>
       <dl class="pollutant-values">${metrics}</dl>
@@ -85,18 +85,19 @@ function pollutantDetail(row, pollutants, words) {
     </section></td></tr>`;
 }
 
-function drawTable(host, rows, pollutants, openId, emptyText) {
+function drawTable(host, rows, pollutants, openId, emptyText, maxNmae, colSpan) {
   const w = siteCopy();
   const body = rows.map(r => {
     const isOpen = r.id === openId;
-    return `<tr class="model-row">
+    const barPct = maxNmae > 0 ? Math.max(8, Math.min(100, (r.macroNmae / maxNmae) * 100)).toFixed(1) : '0';
+    return `<tr class="model-row rank-${r.rank}${isOpen ? ' is-open' : ''}">
       <td><span class="position pos-${r.rank}">${r.rank}</span></td>
       <th scope="row"><button type="button" class="model-toggle" data-detail-model="${esc(r.id)}"
         aria-label="${esc(w.detailLabel(r.name))}" aria-expanded="${isOpen}"
         ${isOpen ? `aria-controls="model-detail-${esc(r.id)}"` : ''}>${esc(r.name)}</button></th>
-      <td class="num main-score">${r.macroNmae.toFixed(5)}</td><td class="num sub-score">${r.macroNrmse.toFixed(5)}</td>
+      <td class="num main-score"><span class="score-cell"><span class="score-bar" aria-hidden="true"><span style="width:${barPct}%"></span></span><span>${r.macroNmae.toFixed(5)}</span></span></td><td class="num sub-score">${r.macroNrmse.toFixed(5)}</td>
       <td class="num">${fmt(r.testOrigins)}</td><td class="num">${fmt(r.validTargets)}</td></tr>
-      ${isOpen ? pollutantDetail(r, pollutants, w) : ''}`;
+      ${isOpen ? pollutantDetail(r, pollutants, w, colSpan) : ''}`;
   }).join('');
   host.innerHTML=`<div class="table-scroll"><table aria-label="${w.table}" aria-describedby="origin-note"><thead><tr>
     <th scope="col">${w.rank}</th><th scope="col">${w.model}</th><th scope="col" class="num">Macro NMAE ↓</th>
@@ -119,19 +120,23 @@ function downloadScores(rows, horizon, pollutants) {
 }
 
 function leaderboard(host,data) {
+  let currentHorizon = data.horizons.includes(24) ? 24 : data.horizons.at(-1);
   host.innerHTML=`<div class="section-heading"><div><h2 id="rank-title" data-copy="leaderboard"></h2>
     <p data-copy="rankingText"></p></div>
     <button type="button" class="secondary-btn download">${icon('download')} <span data-copy="export"></span></button></div>
     <div class="full-table panel"><div class="rank-tools">
-    <label class="horizon-select"><span data-copy="horizon"></span><select>${data.horizons.map(h=>`<option value="${h}" ${h===24?'selected':''}></option>`).join('')}</select></label>
+    <div class="horizon-group"><span id="horizon-label" data-copy="horizon"></span>
+    <div class="horizon-pills" role="group" aria-labelledby="horizon-label">${data.horizons.map(h=>`<button type="button" data-horizon="${h}" aria-pressed="${h===currentHorizon}">${h} h</button>`).join('')}</div></div>
     <label class="search">${icon('search')}<input type="search" data-aria="search"></label></div>
     <p class="origin-note" id="origin-note"></p>
     <div class="board-table"></div><div class="board-foot"><span class="board-count" role="status"></span>
     <button class="expand-rows" type="button"></button></div></div>`;
   const table=host.querySelector('.board-table'), count=host.querySelector('.board-count');
-  const search=host.querySelector('input'), horizon=host.querySelector('select'), expand=host.querySelector('.expand-rows');
+  const search=host.querySelector('input'), expand=host.querySelector('.expand-rows');
+  const horizonButtons=[...host.querySelectorAll('[data-horizon]')];
   const origins = host.querySelector('.origin-note'), download = host.querySelector('.download');
   const pollutants = data.dataset.pollutants;
+  const narrowTable = window.matchMedia('(max-width: 760px)');
   const previewCount=6;
   let expanded=false, openId=null;
   function filtered(allRows) {
@@ -139,19 +144,23 @@ function leaderboard(host,data) {
     return allRows.filter(r=>r.name.toLowerCase().includes(query)||r.id.toLowerCase().includes(query));
   }
   function update() {
-    const allRows = rowsAt(data, horizon.value);
+    const allRows = rowsAt(data, String(currentHorizon));
+    const maxNmae = allRows.length ? Math.max(...allRows.map(r => r.macroNmae)) : 0;
     const rows=filtered(allRows), visible=expanded||search.value.trim()?rows:rows.slice(0,previewCount);
     if (!visible.some(r => r.id === openId)) openId = null;
     const w=siteCopy();
-    drawTable(table, visible, pollutants, openId, allRows.length ? w.empty : w.noScores);
+    drawTable(table, visible, pollutants, openId, allRows.length ? w.empty : w.noScores, maxNmae, narrowTable.matches ? 3 : 6);
     const originCounts = allRows.map(r => r.testOrigins);
     origins.hidden = originCounts.length === 0;
     origins.textContent = '';
     if (originCounts.length) {
       const minimum = Math.min(...originCounts), maximum = Math.max(...originCounts);
       origins.textContent = minimum === maximum
-        ? w.sharedOrigins(horizon.value, fmt(minimum))
-        : w.mixedOrigins(horizon.value, fmt(minimum), fmt(maximum));
+        ? w.sharedOrigins(currentHorizon, fmt(minimum))
+        : w.mixedOrigins(currentHorizon, fmt(minimum), fmt(maximum));
+    }
+    for (const btn of horizonButtons) {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.horizon) === currentHorizon));
     }
     count.textContent=w.count(visible.length,allRows.length);
     expand.hidden=rows.length<=previewCount||Boolean(search.value.trim());
@@ -169,12 +178,24 @@ function leaderboard(host,data) {
     update();
     table.querySelector(`[data-detail-model="${CSS.escape(id)}"]`).focus({preventScroll:true});
   });
-  horizon.onchange=update;
+  for (const btn of horizonButtons) {
+    btn.addEventListener('click', () => {
+      const next = Number(btn.dataset.horizon);
+      if (next === currentHorizon) return;
+      currentHorizon = next;
+      update();
+    });
+  }
+  narrowTable.addEventListener('change', update);
   search.oninput=update;
   expand.onclick=()=>{expanded=!expanded;update();};
-  download.onclick=()=>downloadScores(filtered(rowsAt(data, horizon.value)), horizon.value, pollutants);
+  download.onclick=()=>downloadScores(filtered(rowsAt(data, String(currentHorizon))), currentHorizon, pollutants);
   return () => {
-    for(const option of horizon.options) option.textContent=siteCopy().through(option.value);
+    for (const btn of horizonButtons) {
+      const label = siteCopy().through(btn.dataset.horizon);
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+    }
     search.placeholder=siteCopy().search;
     update();
   };
@@ -197,6 +218,29 @@ function setupContents() {
       contents.querySelector('summary').focus();
     }
   });
+  const navLinks = [...document.querySelectorAll('.primary-nav a')];
+  const sections = navLinks.map(a => document.getElementById(a.hash.slice(1))).filter(Boolean);
+  if (sections.length) {
+    const setActive = id => {
+      for (const a of navLinks) {
+        if (a.hash === `#${id}`) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      }
+    };
+    const updateActive = () => {
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      if (atBottom) { setActive(sections.at(-1).id); return; }
+      const offset = Math.min(280, window.innerHeight * 0.34);
+      let activeId = null;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= offset) activeId = sec.id;
+      }
+      if (window.scrollY < 140) activeId = null;
+      setActive(activeId);
+    };
+    window.addEventListener('scroll', updateActive, { passive: true });
+    updateActive();
+  }
 }
 
 async function renderPage() {
