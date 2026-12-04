@@ -10,6 +10,7 @@ Air quality stations measure different pollutants and often report at different 
 
 ## News
 
+- **December 4, 2026** · Aligned all **22 benchmark models** under a unified 50-epoch, daily sliding-stride (`step=24`) protocol on the 2025 full test set (8,713 hourly origins and 1,549,788,731 valid targets at 24 h), refreshing the website leaderboard and forecast replays.
 - **November 30, 2026** · Added results for **10 new baselines**, bringing the benchmark to **22 models**. BigST, HimNet, MSTHG, PatchSTG, RPMixer, SOFTS, STBP, STDN, STPGNN and STSGNN now have scores at 6, 12, 18 and 24 hours. Their hourly predictions can also be compared on the project website.
 - **May 26, 2026** · Added a Hugging Face download for the processed dataset.
 - **April 30, 2026** · Released the original benchmark code on GitHub.
@@ -25,28 +26,28 @@ Each column scores forecast hours 1 through the stated horizon. Superscripts sho
 
 | Model | 6 h | 12 h | 18 h | 24 h |
 |:---|---:|---:|---:|---:|
-| Graph WaveNet | 0.16054 <sup>4</sup> | 0.19394 <sup>3</sup> | 0.19386 <sup>3</sup> | **0.18130** <sup>1</sup> |
-| DCRNN | **0.15723** <sup>1</sup> | 0.19720 <sup>4</sup> | 0.19775 <sup>4</sup> | 0.19415 <sup>2</sup> |
-| STGCN | 0.17685 <sup>6</sup> | 0.20838 <sup>9</sup> | 0.20088 <sup>6</sup> | 0.20406 <sup>3</sup> |
-| D2STGNN | 0.15732 <sup>2</sup> | 0.18908 <sup>2</sup> | 0.18532 <sup>2</sup> | 0.20911 <sup>4</sup> |
-| PDFormer | 0.18772 <sup>7</sup> | 0.19753 <sup>5</sup> | 0.20751 <sup>7</sup> | 0.20942 <sup>5</sup> |
-| STTN | 0.15817 <sup>3</sup> | **0.18472** <sup>1</sup> | **0.18196** <sup>1</sup> | 0.21053 <sup>6</sup> |
-| STPGNN | 0.19211 <sup>8</sup> | 0.20505 <sup>7</sup> | 0.21085 <sup>8</sup> | 0.21350 <sup>7</sup> |
-| STBP | 0.19763 <sup>10</sup> | 0.21085 <sup>10</sup> | 0.21532 <sup>10</sup> | 0.21815 <sup>8</sup> |
-| SOFTS | 0.19298 <sup>9</sup> | 0.20787 <sup>8</sup> | 0.21466 <sup>9</sup> | 0.21915 <sup>9</sup> |
-| MAGE | 0.16666 <sup>5</sup> | 0.19998 <sup>6</sup> | 0.19894 <sup>5</sup> | 0.22194 <sup>10</sup> |
-| STSGNN | 0.20160 <sup>11</sup> | 0.21911 <sup>12</sup> | 0.22229 <sup>11</sup> | 0.22223 <sup>11</sup> |
-| RPMixer | 0.20573 <sup>13</sup> | 0.21799 <sup>11</sup> | 0.22393 <sup>12</sup> | 0.22572 <sup>12</sup> |
-| STDN | 0.22191 <sup>16</sup> | 0.22743 <sup>13</sup> | 0.22870 <sup>13</sup> | 0.22928 <sup>13</sup> |
-| AGCRN | 0.21785 <sup>14</sup> | 0.23078 <sup>14</sup> | 0.23541 <sup>14</sup> | 0.23525 <sup>14</sup> |
-| PatchSTG | 0.22000 <sup>15</sup> | 0.23259 <sup>15</sup> | 0.23752 <sup>15</sup> | 0.23782 <sup>15</sup> |
-| BigST | 0.22662 <sup>17</sup> | 0.23915 <sup>17</sup> | 0.24178 <sup>16</sup> | 0.24255 <sup>16</sup> |
-| DSTAGNN | 0.20479 <sup>12</sup> | 0.23367 <sup>16</sup> | 0.25322 <sup>17</sup> | 0.27296 <sup>17</sup> |
-| ASTGCN | 0.28424 <sup>19</sup> | 0.33537 <sup>18</sup> | 0.30137 <sup>18</sup> | 0.30121 <sup>18</sup> |
-| HimNet | 0.39574 <sup>21</sup> | 0.37750 <sup>20</sup> | 0.36950 <sup>20</sup> | 0.36312 <sup>19</sup> |
-| MSTHG | 0.34498 <sup>20</sup> | 0.34992 <sup>19</sup> | 0.35742 <sup>19</sup> | 0.36383 <sup>20</sup> |
-| BiST | 0.27373 <sup>18</sup> | 0.38968 <sup>21</sup> | 0.41865 <sup>21</sup> | 0.42287 <sup>21</sup> |
-| IGSTGNN | 0.42341 <sup>22</sup> | 0.50359 <sup>22</sup> | 0.50235 <sup>22</sup> | 0.50393 <sup>22</sup> |
+| PDFormer | 0.19980 <sup>7</sup> | 0.20365 <sup>3</sup> | 0.20658 <sup>2</sup> | **0.20904** <sup>1</sup> |
+| D2STGNN | **0.15732** <sup>1</sup> | **0.18908** <sup>1</sup> | **0.18532** <sup>1</sup> | 0.20911 <sup>2</sup> |
+| STTN | 0.18951 <sup>2</sup> | 0.20243 <sup>2</sup> | 0.20711 <sup>3</sup> | 0.20951 <sup>3</sup> |
+| STPGNN | 0.19211 <sup>3</sup> | 0.20505 <sup>4</sup> | 0.21085 <sup>4</sup> | 0.21350 <sup>4</sup> |
+| STBP | 0.19763 <sup>5</sup> | 0.21085 <sup>6</sup> | 0.21532 <sup>6</sup> | 0.21815 <sup>5</sup> |
+| SOFTS | 0.19298 <sup>4</sup> | 0.20787 <sup>5</sup> | 0.21466 <sup>5</sup> | 0.21915 <sup>6</sup> |
+| STSGNN | 0.20160 <sup>8</sup> | 0.21911 <sup>10</sup> | 0.22229 <sup>9</sup> | 0.22223 <sup>7</sup> |
+| MAGE | 0.19946 <sup>6</sup> | 0.21404 <sup>7</sup> | 0.22011 <sup>7</sup> | 0.22225 <sup>8</sup> |
+| Graph WaveNet | 0.20337 <sup>9</sup> | 0.21825 <sup>9</sup> | 0.22222 <sup>8</sup> | 0.22358 <sup>9</sup> |
+| RPMixer | 0.20573 <sup>10</sup> | 0.21799 <sup>8</sup> | 0.22393 <sup>10</sup> | 0.22572 <sup>10</sup> |
+| DCRNN | 0.20870 <sup>11</sup> | 0.22027 <sup>11</sup> | 0.22448 <sup>11</sup> | 0.22629 <sup>11</sup> |
+| STDN | 0.22191 <sup>14</sup> | 0.22743 <sup>12</sup> | 0.22870 <sup>12</sup> | 0.22928 <sup>12</sup> |
+| STGCN | 0.22436 <sup>15</sup> | 0.23141 <sup>14</sup> | 0.23409 <sup>13</sup> | 0.23463 <sup>13</sup> |
+| AGCRN | 0.21785 <sup>12</sup> | 0.23078 <sup>13</sup> | 0.23541 <sup>14</sup> | 0.23525 <sup>14</sup> |
+| PatchSTG | 0.22000 <sup>13</sup> | 0.23259 <sup>15</sup> | 0.23752 <sup>15</sup> | 0.23782 <sup>15</sup> |
+| BigST | 0.22662 <sup>16</sup> | 0.23915 <sup>17</sup> | 0.24178 <sup>17</sup> | 0.24255 <sup>16</sup> |
+| BiST | 0.22815 <sup>17</sup> | 0.23728 <sup>16</sup> | 0.24101 <sup>16</sup> | 0.24338 <sup>17</sup> |
+| DSTAGNN | 0.26366 <sup>18</sup> | 0.27048 <sup>18</sup> | 0.27733 <sup>18</sup> | 0.27662 <sup>18</sup> |
+| ASTGCN | 0.29480 <sup>19</sup> | 0.29837 <sup>19</sup> | 0.29995 <sup>19</sup> | 0.30088 <sup>19</sup> |
+| HimNet | 0.39574 <sup>21</sup> | 0.37750 <sup>21</sup> | 0.36950 <sup>21</sup> | 0.36312 <sup>20</sup> |
+| MSTHG | 0.34498 <sup>20</sup> | 0.34992 <sup>20</sup> | 0.35742 <sup>20</sup> | 0.36383 <sup>21</sup> |
+| IGSTGNN | 0.50242 <sup>22</sup> | 0.50418 <sup>22</sup> | 0.50346 <sup>22</sup> | 0.50392 <sup>22</sup> |
 
 Macro NMAE gives each pollutant equal weight. For each pollutant, its MAE is divided by its published standard deviation plus `1e-5` before the six values are averaged. All published 24 h scores use the same 8,713 hourly forecast origins. At shorter horizons, the number of origins varies by model.
 
@@ -115,7 +116,7 @@ With the processed data in `./data/`, run the following from the repository root
 
 ```bash
 python -m pip install torch numpy pandas h5py tqdm
-python main.py --model stgcn --w_in 24 --w_out 24 --batch_size 1 --epochs 50
+python main.py --model stgcn --w_in 24 --w_out 24 --step 24 --batch_size 16 --epochs 50
 ```
 
 The [reference trainer](main.py) supports 12 baseline architectures. It writes per-epoch metrics to `results.csv` and saves the weights with the lowest validation `Global_MAE` in the run directory under `outputs/`.

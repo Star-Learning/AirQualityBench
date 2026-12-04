@@ -51,7 +51,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const HOUR = 3600000;
 const MODEL_COLORS = ['#3e718e', '#965e3e', '#785e83', '#367a7e', '#9a4964', '#526f3c', '#514e98', '#896c26', '#416aab', '#885f6e', '#28745e'];
 const MODEL_DASHES = ['6 2.2', '4 2 1 2', '1 2.5', '8 2 2 2', '3 2', '8 3', '5 2 1 2 1 2'];
-const DEFAULT_MODEL_IDS = ['gwn', 'dcrnn', 'stgcn'];
+const DEFAULT_MODEL_IDS = ['pdformer', 'd2stgnn', 'sttn'];
 const MODEL_STORAGE = 'AirQualityBench.forecastModels';
 const SHORT_NAMES = { gwn: 'GWNet' };
 const signedHour = h => (h > 0 ? '+' : '') + h + ' h';
