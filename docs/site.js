@@ -1,4 +1,5 @@
 import { renderForecast } from './forecast.js';
+import { renderLeaderboard } from './leaderboard.js';
 import { renderDataset } from './dataset.js';
 import { getLanguage, onLanguageChange, setLanguage } from './locale.js';
 import { siteCopy, localizeShell } from './site-copy.js';
@@ -52,7 +53,10 @@ async function makeMap(host) {
 }
 
 function hero(data) {
-  const d=data.dataset;
+  const d = data.dataset;
+  const deepCount = data.models.filter(m => Object.keys(m.scores).length).length;
+  const baseCount = data.baselines?.length || 0;
+  const modelDisplay = baseCount ? `${deepCount}<small class="hero-stat-sub">+${baseCount}</small>` : `${deepCount}`;
   return `<section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <h1 id="hero-title" data-copy="heroTitle"></h1>
@@ -60,145 +64,9 @@ function hero(data) {
       <dl class="hero-stats">
         <div><dt data-copy="stations"></dt><dd>${fmt(d.stationCount)}</dd></div>
         <div><dt data-copy="pollutants"></dt><dd>${d.pollutants.length}</dd></div>
-        <div><dt data-copy="models"></dt><dd>${data.models.filter(m => Object.keys(m.scores).length).length}</dd></div>
+        <div><dt data-copy="models"></dt><dd>${modelDisplay}</dd></div>
       </dl>
     </div><figure class="hero-map"></figure></section>`;
-}
-
-function rowsAt(data,h) {
-  return data.models.filter(m => m.scores[h]).map(m => ({id: m.id, name: m.name, ...m.scores[h]}))
-    .sort((a,b) => a.rank-b.rank);
-}
-function pollutantDetail(row, pollutants, words, colSpan) {
-  const metrics = pollutants.map(({id, label}) => `
-    <div><dt>${esc(label)}</dt><dd>${row.pollutantMae[id].toFixed(5)}</dd></div>`).join('');
-  return `<tr class="detail-row"><td colspan="${colSpan}">
-    <section id="model-detail-${esc(row.id)}" aria-label="${esc(words.detailLabel(row.name))}">
-      <h3>${words.pollutantMetric}</h3>
-      <dl class="pollutant-values">${metrics}</dl>
-      <p>${words.pollutantNote}</p>
-      <dl class="mobile-counts">
-        <div><dt>Macro NRMSE</dt><dd>${row.macroNrmse.toFixed(5)}</dd></div>
-        <div><dt>${words.origins}</dt><dd>${fmt(row.testOrigins)}</dd></div>
-        <div><dt>${words.targets}</dt><dd>${fmt(row.validTargets)}</dd></div>
-      </dl>
-    </section></td></tr>`;
-}
-
-function drawTable(host, rows, pollutants, openId, emptyText, maxNmae, colSpan) {
-  const w = siteCopy();
-  const body = rows.map(r => {
-    const isOpen = r.id === openId;
-    const barPct = maxNmae > 0 ? Math.max(8, Math.min(100, (r.macroNmae / maxNmae) * 100)).toFixed(1) : '0';
-    return `<tr class="model-row rank-${r.rank}${isOpen ? ' is-open' : ''}">
-      <td><span class="position pos-${r.rank}">${r.rank}</span></td>
-      <th scope="row"><button type="button" class="model-toggle" data-detail-model="${esc(r.id)}"
-        aria-label="${esc(w.detailLabel(r.name))}" aria-expanded="${isOpen}"
-        ${isOpen ? `aria-controls="model-detail-${esc(r.id)}"` : ''}>${esc(r.name)}</button></th>
-      <td class="num main-score"><span class="score-cell"><span class="score-bar" aria-hidden="true"><span style="width:${barPct}%"></span></span><span>${r.macroNmae.toFixed(5)}</span></span></td><td class="num sub-score">${r.macroNrmse.toFixed(5)}</td>
-      <td class="num">${fmt(r.testOrigins)}</td><td class="num">${fmt(r.validTargets)}</td></tr>
-      ${isOpen ? pollutantDetail(r, pollutants, w, colSpan) : ''}`;
-  }).join('');
-  host.innerHTML=`<div class="table-scroll"><table aria-label="${w.table}" aria-describedby="origin-note"><thead><tr>
-    <th scope="col">${w.rank}</th><th scope="col">${w.model}</th><th scope="col" class="num">Macro NMAE ↓</th>
-    <th scope="col" class="num">Macro NRMSE</th><th scope="col" class="num">${w.origins}</th><th scope="col" class="num">${w.targets}</th>
-    </tr></thead><tbody>${body}</tbody></table></div>${rows.length?'':`<p class="empty" role="status">${emptyText}</p>`}`;
-}
-
-function downloadScores(rows, horizon, pollutants) {
-  const lines = [[
-    'rank', 'model', 'horizon_hours', 'macro_nmae', 'macro_nrmse', 'test_origins', 'valid_targets',
-    ...pollutants.map(p => `mae_${p.id}`),
-  ], ...rows.map(r => [
-    r.rank, r.name, horizon, r.macroNmae, r.macroNrmse, r.testOrigins, r.validTargets,
-    ...pollutants.map(p => r.pollutantMae[p.id]),
-  ])];
-  const value=lines.map(line=>line.map(c=>`"${String(c).replaceAll('"','""')}"`).join(',')).join('\r\n');
-  const url=URL.createObjectURL(new Blob(['\uFEFF'+value],{type:'text/csv;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download=`AirQualityBench-${horizon}h.csv`;a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1200);
-}
-
-function leaderboard(host,data) {
-  let currentHorizon = data.horizons.includes(24) ? 24 : data.horizons.at(-1);
-  host.innerHTML=`<div class="section-heading"><div><h2 id="rank-title" data-copy="leaderboard"></h2>
-    <p data-copy="rankingText"></p></div>
-    <button type="button" class="secondary-btn download">${icon('download')} <span data-copy="export"></span></button></div>
-    <div class="full-table panel"><div class="rank-tools">
-    <div class="horizon-group"><span id="horizon-label" data-copy="horizon"></span>
-    <div class="horizon-pills" role="group" aria-labelledby="horizon-label">${data.horizons.map(h=>`<button type="button" data-horizon="${h}" aria-pressed="${h===currentHorizon}">${h} h</button>`).join('')}</div></div>
-    <label class="search">${icon('search')}<input type="search" data-aria="search"></label></div>
-    <p class="origin-note" id="origin-note"></p>
-    <div class="board-table"></div><div class="board-foot"><span class="board-count" role="status"></span>
-    <button class="expand-rows" type="button"></button></div></div>`;
-  const table=host.querySelector('.board-table'), count=host.querySelector('.board-count');
-  const search=host.querySelector('input'), expand=host.querySelector('.expand-rows');
-  const horizonButtons=[...host.querySelectorAll('[data-horizon]')];
-  const origins = host.querySelector('.origin-note'), download = host.querySelector('.download');
-  const pollutants = data.dataset.pollutants;
-  const narrowTable = window.matchMedia('(max-width: 760px)');
-  const previewCount=6;
-  let expanded=false, openId=null;
-  function filtered(allRows) {
-    const query=search.value.trim().toLowerCase();
-    return allRows.filter(r=>r.name.toLowerCase().includes(query)||r.id.toLowerCase().includes(query));
-  }
-  function update() {
-    const allRows = rowsAt(data, String(currentHorizon));
-    const maxNmae = allRows.length ? Math.max(...allRows.map(r => r.macroNmae)) : 0;
-    const rows=filtered(allRows), visible=expanded||search.value.trim()?rows:rows.slice(0,previewCount);
-    if (!visible.some(r => r.id === openId)) openId = null;
-    const w=siteCopy();
-    drawTable(table, visible, pollutants, openId, allRows.length ? w.empty : w.noScores, maxNmae, narrowTable.matches ? 3 : 6);
-    const originCounts = allRows.map(r => r.testOrigins);
-    origins.hidden = originCounts.length === 0;
-    origins.textContent = '';
-    if (originCounts.length) {
-      const minimum = Math.min(...originCounts), maximum = Math.max(...originCounts);
-      origins.textContent = minimum === maximum
-        ? w.sharedOrigins(currentHorizon, fmt(minimum))
-        : w.mixedOrigins(currentHorizon, fmt(minimum), fmt(maximum));
-    }
-    for (const btn of horizonButtons) {
-      btn.setAttribute('aria-pressed', String(Number(btn.dataset.horizon) === currentHorizon));
-    }
-    count.textContent=w.count(visible.length,allRows.length);
-    expand.hidden=rows.length<=previewCount||Boolean(search.value.trim());
-    expand.textContent=expanded?w.collapse:w.expand(rows.length);
-    expand.setAttribute('aria-expanded',String(expanded));
-    download.disabled = rows.length === 0;
-    download.title = w.exportLabel(rows.length);
-    download.setAttribute('aria-label', `${w.export}. ${download.title}`);
-  }
-  table.addEventListener('click', event => {
-    const button = event.target.closest('.model-toggle');
-    if (!button) return;
-    const id = button.dataset.detailModel;
-    openId = openId === id ? null : id;
-    update();
-    table.querySelector(`[data-detail-model="${CSS.escape(id)}"]`).focus({preventScroll:true});
-  });
-  for (const btn of horizonButtons) {
-    btn.addEventListener('click', () => {
-      const next = Number(btn.dataset.horizon);
-      if (next === currentHorizon) return;
-      currentHorizon = next;
-      update();
-    });
-  }
-  narrowTable.addEventListener('change', update);
-  search.oninput=update;
-  expand.onclick=()=>{expanded=!expanded;update();};
-  download.onclick=()=>downloadScores(filtered(rowsAt(data, String(currentHorizon))), currentHorizon, pollutants);
-  return () => {
-    for (const btn of horizonButtons) {
-      const label = siteCopy().through(btn.dataset.horizon);
-      btn.title = label;
-      btn.setAttribute('aria-label', label);
-    }
-    search.placeholder=siteCopy().search;
-    update();
-  };
 }
 
 function setupContents() {
@@ -253,7 +121,7 @@ async function renderPage() {
     const data=await readData('benchmark');
     overview.innerHTML=hero(data);
     makeMap(overview.querySelector('.hero-map'));
-    const refreshBoard=leaderboard(board,data);
+    const refreshBoard=renderLeaderboard(board,data);
     function refreshDataSections() {
       overview.querySelector('.hero-intro').textContent=siteCopy().heroText(data.dataset.years[0],data.dataset.years.at(-1));
       refreshBoard();
